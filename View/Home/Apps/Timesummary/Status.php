@@ -148,7 +148,7 @@ if (isset($_SESSION['usu_id'])) {
             "bDestroy": true,
             "responsive": true,
             "bInfo": true,
-            "iDisplayLength": 10,
+            "iDisplayLength": 20,
             "autoWith": false,
             "language": {
                 "sProcessing": "Procesando..",
