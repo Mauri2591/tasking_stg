@@ -2605,20 +2605,21 @@ GROUP BY
         $usu_session = $_SESSION['usu_id'];
         if ($sector_id == 5) {
             $sql = "SELECT 
-            tm_usuario.usu_id,
-            tm_usuario.usu_correo,
-            CONCAT(
-                UPPER(LEFT(tm_usuario.usu_nom, 1)),
-                LOWER(SUBSTRING(tm_usuario.usu_nom, 2))
-            ) AS usu_nom,
-            sectores.sector_nombre
-        FROM tm_usuario
-        LEFT JOIN sectores 
-            ON tm_usuario.sector_id = sectores.sector_id
-        WHERE sectores.sector_nombre IS NOT NULL
-          AND tm_usuario.usu_id NOT IN (82,105) /*usuarios dev, Test Mau Soc*/ 
-          AND tm_usuario.usu_id != ?
-          AND tm_usuario.est = 1";
+                tm_usuario.usu_id,
+                tm_usuario.usu_correo,
+                CONCAT(
+                    UPPER(LEFT(tm_usuario.usu_nom, 1)),
+                    LOWER(SUBSTRING(tm_usuario.usu_nom, 2))
+                ) AS usu_nom,
+                sectores.sector_nombre
+            FROM tm_usuario
+            LEFT JOIN sectores 
+                ON tm_usuario.sector_id = sectores.sector_id
+            WHERE sectores.sector_nombre IS NOT NULL
+                AND tm_usuario.usu_id NOT IN (82,105)
+                AND tm_usuario.usu_id != ?
+                AND tm_usuario.sector_id != 9
+                AND tm_usuario.est = 1";
             $stmt = $conn->prepare($sql);
             $stmt->bindValue(1, $usu_session, PDO::PARAM_INT);
             $stmt->execute();

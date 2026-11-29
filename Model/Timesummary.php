@@ -1349,14 +1349,11 @@ ORDER BY clientes.client_rs";
         $sector_id = $_SESSION['sector_id'];
         if ($sector_id == 4 || $sector_id == 9) {
             $sql = "SELECT
+                proyecto_gestionado.id AS id_proyecto_gestionado,
                 clientes.client_id,
                 clientes.client_rs,
                 proyecto_gestionado.fech_inicio,
-                CASE 
-                    WHEN proyecto_gestionado.fech_fin = '' THEN 'No posee'
-                    WHEN proyecto_gestionado.fech_fin IS NULL THEN 'No posee'
-                    WHEN proyecto_gestionado.fech_fin IS NOT NULL THEN proyecto_gestionado.fech_fin
-                END AS fech_fin,
+                proyecto_gestionado.fech_fin,
                 dimensionamiento.hs_dimensionadas AS dimensionamiento,
                 CASE 
                     WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) >= dimensionamiento.hs_dimensionadas
@@ -1385,16 +1382,17 @@ ORDER BY clientes.client_rs";
                 ) AS horas_consumidas_total,
                 GROUP_CONCAT(
                     DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN
-                        CONCAT(horas_usuarios.usu_nom, ' ', TIME_FORMAT(SEC_TO_TIME(horas_usuarios.total_segundos), '%H:%i'))
+                        CONCAT(horas_usuarios.usu_correo, ' ', TIME_FORMAT(SEC_TO_TIME(horas_usuarios.total_segundos), '%H:%i'))
                     END SEPARATOR ', '
                 ) AS horas_consumidas_por_usuario,
                 ROUND(
                         ((SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) 
                         / dimensionamiento.hs_dimensionadas) * 100, 2
                     ) AS porcentaje_avance,
-                GROUP_CONCAT(DISTINCT tm_usuario.usu_nom SEPARATOR ', ') AS usuarios_asignados,
+                GROUP_CONCAT(DISTINCT tm_usuario.usu_correo SEPARATOR ', ') AS usuarios_asignados,
                 tm_categoria.cat_nom AS producto,
                 sectores.sector_nombre AS sector,
+                sectores.color AS color_sector,
                 tm_estados.estados_nombre AS estado,
                 tm_estados.CatColor AS estado_color
             FROM proyectos
@@ -1411,37 +1409,36 @@ ORDER BY clientes.client_rs";
                 SELECT 
                     tc.id_proyecto_gestionado,
                     tc.usu_id,
-                    tm_usuario.usu_nom,
+                    tm_usuario.usu_correo,
                     SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos,
                     MAX(CASE WHEN tc.id_pm_calidad IS NOT NULL AND tc.id_pm_calidad != 0 THEN 1 ELSE 0 END) AS es_pm
                 FROM timesummary_carga tc
                 INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id
-                GROUP BY tc.id_proyecto_gestionado, tc.usu_id, tm_usuario.usu_nom
+                GROUP BY tc.id_proyecto_gestionado, tc.usu_id, tm_usuario.usu_correo
             ) AS horas_usuarios ON horas_usuarios.id_proyecto_gestionado = proyecto_gestionado.id
             LEFT JOIN tm_estados ON proyecto_gestionado.estados_id = tm_estados.estados_id
-            WHERE proyecto_gestionado.estados_id IN (1,2)
+            WHERE proyecto_gestionado.estados_id IN (1,2,3,14)
             GROUP BY 
+                proyecto_gestionado.id,
                 clientes.client_id,
                 clientes.client_rs,
                 tm_categoria.cat_nom,
                 sectores.sector_nombre,
+                sectores.color,
                 proyecto_gestionado.fech_inicio,
                 proyecto_gestionado.fech_fin,
                 dimensionamiento.hs_dimensionadas
-                HAVING hs_restante != ''  AND usuarios_asignados != ''
+                -- HAVING hs_restante != ''  AND usuarios_asignados != ''
             ORDER BY clientes.client_rs";
             $stmt = $conn->prepare($sql);
             $stmt->execute();
         } else {
             $sql = "SELECT
+                proyecto_gestionado.id AS id_proyecto_gestionado,
                 clientes.client_id,
                 clientes.client_rs,
                 proyecto_gestionado.fech_inicio,
-                CASE 
-                    WHEN proyecto_gestionado.fech_fin = '' THEN 'No posee'
-                    WHEN proyecto_gestionado.fech_fin IS NULL THEN 'No posee'
-                    WHEN proyecto_gestionado.fech_fin IS NOT NULL THEN proyecto_gestionado.fech_fin
-                END AS fech_fin,
+                proyecto_gestionado.fech_fin,
                 dimensionamiento.hs_dimensionadas AS dimensionamiento,
                 CASE 
                     WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) >= dimensionamiento.hs_dimensionadas
@@ -1477,9 +1474,10 @@ ORDER BY clientes.client_rs";
                         ((SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) 
                         / dimensionamiento.hs_dimensionadas) * 100, 2
                     ) AS porcentaje_avance,
-                GROUP_CONCAT(DISTINCT tm_usuario.usu_nom SEPARATOR ', ') AS usuarios_asignados,
+                GROUP_CONCAT(DISTINCT tm_usuario.usu_correo SEPARATOR ', ') AS usuarios_asignados,
                 tm_categoria.cat_nom AS producto,
                 sectores.sector_nombre AS sector,
+                sectores.color AS color_sector,
                 sectores.sector_id,
                 tm_estados.estados_nombre AS estado,
                 tm_estados.CatColor AS estado_color
@@ -1505,16 +1503,18 @@ ORDER BY clientes.client_rs";
                 GROUP BY tc.id_proyecto_gestionado, tc.usu_id, tm_usuario.usu_nom
             ) AS horas_usuarios ON horas_usuarios.id_proyecto_gestionado = proyecto_gestionado.id
             LEFT JOIN tm_estados ON proyecto_gestionado.estados_id = tm_estados.estados_id
-            WHERE sectores.sector_id=:sector_id AND proyecto_gestionado.estados_id IN (1,2)
+            WHERE sectores.sector_id IN (:sector_id,5) AND proyecto_gestionado.estados_id IN (1,2,3,14)
             GROUP BY 
+                proyecto_gestionado.id,
                 clientes.client_id,
                 clientes.client_rs,
                 tm_categoria.cat_nom,
                 sectores.sector_nombre,
+                sectores.color,
                 proyecto_gestionado.fech_inicio,
                 proyecto_gestionado.fech_fin,
                 dimensionamiento.hs_dimensionadas
-                HAVING hs_restante != '' AND usuarios_asignados != ''
+                -- HAVING hs_restante != '' AND usuarios_asignados != ''
             ORDER BY clientes.client_rs";
             $stmt = $conn->prepare($sql);
             $stmt->bindValue(":sector_id", $sector_id, PDO::PARAM_INT);
@@ -1522,6 +1522,58 @@ ORDER BY clientes.client_rs";
         }
         $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
         return count($data) > 0 ? $data : [];
+    }
+
+    public function horasCargasUsuarios(int $id)
+    {
+        $conn = parent::get_conexion();
+        $sql = "SELECT
+    clientes.client_rs,
+    tm_usuario.usu_id,
+    tm_usuario.usu_nom,
+    tm_usuario.usu_correo,
+    tm_categoria.cat_nom AS producto,
+    sectores.sector_nombre AS sector,
+    sectores.color AS color_sector,
+    TIME_FORMAT(
+        SEC_TO_TIME(
+            COALESCE(SUM(TIME_TO_SEC(timesummary_carga.horas_consumidas)), 0)
+        ),
+        '%H:%i'
+    ) AS horas_consumidas
+FROM proyecto_gestionado
+INNER JOIN proyecto_cantidad_servicios
+    ON proyecto_cantidad_servicios.id = proyecto_gestionado.id_proyecto_cantidad_servicios
+INNER JOIN proyectos
+    ON proyectos.proy_id = proyecto_cantidad_servicios.proy_id
+INNER JOIN clientes
+    ON clientes.client_id = proyectos.client_id
+INNER JOIN tm_categoria ON tm_categoria.cat_id=proyecto_gestionado.cat_id
+LEFT JOIN usuario_proyecto
+    ON usuario_proyecto.id_proyecto_gestionado = proyecto_gestionado.id
+LEFT JOIN tm_usuario
+    ON tm_usuario.usu_id = usuario_proyecto.usu_asignado
+LEFT JOIN sectores
+    ON sectores.sector_id = tm_usuario.sector_id
+LEFT JOIN timesummary_carga
+    ON timesummary_carga.usu_id = usuario_proyecto.usu_asignado
+    AND timesummary_carga.id_proyecto_gestionado = proyecto_gestionado.id
+    AND timesummary_carga.est = 1
+WHERE proyecto_gestionado.id = :id
+GROUP BY
+    clientes.client_rs,
+    tm_usuario.usu_id,
+    tm_usuario.usu_nom,
+    tm_usuario.usu_correo,
+    sectores.sector_nombre,
+    sectores.color
+ORDER BY
+    COALESCE(SUM(TIME_TO_SEC(timesummary_carga.horas_consumidas)), 0) DESC,
+    tm_usuario.usu_nom ASC;";
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue(":id", $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function validar_carga($usu_id, $id_proyecto, $id_producto, $id_tarea, $es_telecom)

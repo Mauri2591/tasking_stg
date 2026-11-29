@@ -13,6 +13,18 @@ if (isset($_SESSION['usu_id'])) {
         .fc-event:hover {
             color: #ebebeb !important;
         }
+
+        table th,
+        table td {
+            text-align: center !important;
+            vertical-align: middle !important;
+        }
+
+        table td .cell-scroll {
+            max-height: 10rem;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
     </style>
 
     <div class="page-content">
@@ -32,28 +44,31 @@ if (isset($_SESSION['usu_id'])) {
             <!-- Fin título -->
 
             <!-- Contenido principal -->
-            <div class="card">
+            <div class="card p-3">
                 <table id="tableStatus">
                     <thead>
                         <tr>
+                            <th style="text-align: center;">Inicio</th>
+                            <th style="text-align: center;">Fin</th>
                             <th style="text-align: center;">Cliente</th>
                             <th style="text-align: center;">Producto</th>
-                            <th style="text-align: center;">Fecha fin</th>
                             <th style="text-align: center;">Sector</th>
                             <th style="text-align: center;">Dimensionamiento</th>
                             <th style="text-align: center;">Avances</th>
                             <th style="text-align: center;">Usuarios</th>
                             <th style="text-align: center;">Estado</th>
+                            <th style="text-align: center;">Ver</th>
                         </tr>
                     </thead>
                 </table>
-                    <p style="width: 75%; font-size: .8rem; margin: 0 auto;" class="text-danger text-center my-3">La siguiente información corresponde al progreso de carga de horas en <strong>Timessumary</strong> para aquellos proyectos que aún no han completado el <strong>100%</strong> de la carga y cuyo estado es <strong>NUEVO o ABIERTO</strong>.</p>
+                <p style="width: 75%; font-size: .8rem; margin: 0 auto;" class="text-danger text-center my-3">La siguiente información corresponde al progreso de carga de horas en <strong>Timessumary</strong> para aquellos proyectos que aún no han completado el <strong>100%</strong> de la carga y cuyo estado es <strong>NUEVO o ABIERTO</strong>.</p>
             </div>
             <!-- Fin contenido principal -->
         </div>
     </div>
 
     <?php
+    include_once __DIR__ . "/Modales/mdlDetalleStatus.php";
     include_once __DIR__ . "/../../Public/Template/footer.php";
     ?>
 <?php } else {
@@ -62,12 +77,10 @@ if (isset($_SESSION['usu_id'])) {
 }
 ?>
 <script>
-    var url = "<? URL ?>";
     var table;
-    // alert(URL);
     document.addEventListener('DOMContentLoaded', function() {
         $.ajax({
-            type: "PSOT",
+            type: "POST",
             url: URL + "Controller/ctrTimesummary.php?accion=getProyectosStatus",
             data: "",
             dataType: "json",
@@ -77,81 +90,90 @@ if (isset($_SESSION['usu_id'])) {
             },
             error: function(error) {
                 console.log(error);
-
             }
         });
 
-        table = new DataTable('#tableStatus', {
-            ajax: {
-                url: URL + "Controller/ctrTimesummary.php?accion=getProyectosStatus",
-                dataSrc: ''
-            },
-            columns: [{
-                    data: 'client_rs',
-                    className: 'text-center'
+        $(document).on("click", ".btn-ver-detalle", (event) => {
+
+            const id = event.currentTarget.dataset.id;
+
+            $("#mdlDetalleStatus").modal("show");
+
+            $.ajax({
+                type: "POST",
+                url: URL + "Controller/ctrTimesummary.php?accion=horasCargasUsuarios",
+                data: {
+                    id: id
                 },
-                {
-                    data: 'producto',
-                    className: 'text-center'
-                },
-                {
-                    data: 'fech_fin',
-                    className: 'text-center'
-                },
-                {
-                    data: 'sector',
-                    className: 'text-center'
-                },
-                {
-                    data: 'dimensionamiento',
-                    className: 'text-center',
-                    render: function(data) {
-                        return `${data} hs`
-                    }
-                },
-                {
-                    data: 'porcentaje_avance',
-                    className: 'text-center',
-                    render: function(data, type, row) {
-                        return `
-            <div style="display: flex; align-items: center; gap: 8px; justify-content: center;">
-                <div class="progress" title="${row.horas_consumidas_total}hs" style="height: 15px; flex: 1; min-width: 120px; cursor: text;">
-                    <div class="progress-bar bg-info" role="progressbar" 
-                         style="width: ${data}%;" 
-                         aria-valuenow="${data}" 
-                         aria-valuemin="0" 
-                         aria-valuemax="100">
-                    </div>
-                </div>
-                <span style="min-width: 35px; font-weight: bold;">${data}%</span>
-            </div>`;
-                    }
-                },
-                {
-                    data: 'usuarios_asignados',
-                    className: 'text-center',
-                    render: function(data, type, row) {
-                        const usuarios = data.split(', ');
-                        // Dividir cada 3 usuarios
-                        let resultado = '';
-                        for (let i = 0; i < usuarios.length; i += 3) {
-                            resultado += usuarios.slice(i, i + 3).join(', ') + '<br>';
-                        }
-                        return `<span style="display: inline-block;">${resultado}</span>`;
-                    }
-                }, {
-                    data: 'estado',
-                    className: 'text-center',
-                    render: function(data, type, row) {
-                        return `<span class="badge" style="background-color: ${row.estado_color}; 
-                           color: white; 
-                           padding: .3rem .5rem; 
-                           display: inline-block;">
-                ${data}
-                </span>`;
-                    }
+                dataType: "json",
+                success: function(response) {
+
+$("#cliente").text((response.client_rs + " - " + response.producto).toUpperCase());
+                    $("#tableDetalleStatus").DataTable({
+                        destroy: true,
+                        data: response.aaData,
+                        paging: false,
+                        searching: false,
+                        info: false,
+                        ordering: true,
+                        order: []
+                    });
                 }
-            ]
+            });
+        });
+
+        tabla = $("#tableStatus").dataTable({
+            "aProcessing": true,
+            "aServerSide": true,
+            dom: 'Bfrtip',
+            "searching": true,
+            lenghtChange: false,
+            colReorder: true,
+            buttons: [
+                'copyHtml5',
+                'excelHtml5',
+                'csvHtml5',
+                'pdfHtml5'
+            ],
+            "ajax": {
+                url: URL + "Controller/ctrTimesummary.php?accion=getProyectosStatus",
+                type: "post",
+                dataType: "json",
+                data: {
+                    usu_sector: 1
+                },
+                error: function(e) {}
+            },
+            "order": [],
+            "bDestroy": true,
+            "responsive": true,
+            "bInfo": true,
+            "iDisplayLength": 7,
+            "autoWith": false,
+            "language": {
+                "sProcessing": "Procesando..",
+                "sLengthMenu": "Mostrar _MENU_ registros",
+                "sZeroRecords": "No se encontraron resultados..",
+                "sEmptyTable": "Ninguna tarea disponible en esta tabla",
+                "sInfo": "Mostrando un total de _TOTAL_ registros",
+                "sInfoEmpty": "Mostrando un total de 0 registros",
+                "sInfoFiltered": "(Filtrado de un total de _MAX_ registros)",
+                "sInfoPostFix": "",
+                "sSearch": "Buscar: ",
+                "sUrl": "",
+                "sInfoThousands": ",",
+                "sLoadingRecords": "Cargando",
+                "oPaginate": {
+                    "sFirst": "Primero",
+                    "sLast": "Ùltimo",
+                    "sNext": "Siguiente",
+                    "sPrevious": "Anterior"
+                },
+                "oAria": {
+                    "sSortAscending": ":Activar para ordenar la columna de manera ascendiente",
+                    "sSortDescending": ":Activar para ordenar la columna de manera descendiente"
+                }
+            }
         });
     });
 </script>

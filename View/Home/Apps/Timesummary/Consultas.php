@@ -233,8 +233,6 @@ if (isset($_SESSION['usu_id'])) {
                         d.usu_id = window.usu_id || 0;
                     }
                 },
-
-                // 🔴 ESTO ES LO ÚNICO NUEVO
                 columnDefs: [{
                     targets: "_all",
                     className: "text-center"

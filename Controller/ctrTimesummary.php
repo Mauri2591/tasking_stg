@@ -1,4 +1,7 @@
 <?php
+
+use function Safe\strtotime;
+
 require_once __DIR__ . "/../Config/Conexion.php";
 require_once __DIR__ . "/../Config/Config.php";
 require_once __DIR__ . "/../vendor/autoload.php";
@@ -647,7 +650,82 @@ switch ($_GET['accion']) {
         break;
 
     case 'getProyectosStatus':
-        echo json_encode($timesummary->getProyectosStatus($_SESSION['sector_id']));
+        $datos = $timesummary->getProyectosStatus($_SESSION['sector_id']);
+        $data = array();
+        foreach ($datos as $row) {
+            $sub_array = array();
+            $sub_array[] = Validaciones::badge_fecha(
+                !empty($row['fech_inicio'])
+                    ? date('d-m-Y', strtotime($row['fech_inicio']))
+                    : null
+            );
+
+            $sub_array[] = Validaciones::badge_fecha(
+                !empty($row['fech_fin'])
+                    ? date('d-m-Y', strtotime($row['fech_fin']))
+                    : null
+            );
+            $sub_array[] = $row['client_rs'];
+            $sub_array[] = $row['producto'];
+            $sub_array[] = '<span class="badge" style="background-color: ' . $row['color_sector'] . ';">' . $row['sector'] . '</span>';
+            $sub_array[] = $row['dimensionamiento'];
+            $sub_array[] = '
+    <div style="display: flex; align-items: center; gap: 8px; justify-content: center;">
+        <div class="progress" title="' . $row['horas_consumidas_total'] . 'hs" 
+             style="height: 15px; flex: 1; min-width: 120px; cursor: text;">
+            <div class="progress-bar bg-info" role="progressbar"
+                 style="width: ' . $row['porcentaje_avance'] . '%;"
+                 aria-valuenow="' . $row['porcentaje_avance'] . '"
+                 aria-valuemin="0"
+                 aria-valuemax="100">
+            </div>
+        </div>
+        <span style="min-width: 35px; font-weight: bold;">' . $row['porcentaje_avance'] . '%</span>
+    </div>';
+            $sub_array[] = '<div class="cell-scroll">' . strtolower($row['usuarios_asignados']) . '</div>';
+            $sub_array[] = '<span class="badge" style=background-color:' . $row['estado_color'] . '>' . $row['estado'] . '</span>';
+            $sub_array[] = '<button type="button" class="btn btn-sm btn-ver-detalle" data-id="' . $row['id_proyecto_gestionado'] . '"><i class="ri-eye-fill fs-16 text-primary"></i></button>';
+            $data[] = $sub_array;
+        }
+        $results = array(
+            "sEcho" => 1,
+            "iTotalRecords" => count($data),
+            "iTotalDisplayRecords" => count($data),
+            "aaData" => $data
+        );
+        echo json_encode($results);
+        break;
+
+    case 'horasCargasUsuarios':
+
+        $datos = $timesummary->horasCargasUsuarios((int) $_POST['id']);
+        $data = array();
+
+        foreach ($datos as $row) {
+
+            if (empty($row['usu_id'])) {
+                continue;
+            }
+
+            $sub_array = array();
+            $sub_array[] = htmlspecialchars(strtolower($row['usu_correo']));
+            $sub_array[] = '<span class="badge" style=background-color:' . $row['color_sector'] . '>' . htmlspecialchars($row['sector']) . '</span>';
+            $sub_array[] = $row['horas_consumidas'] !== '00:00'
+                ? '<span class="fs-12 fw-bold">' . $row['horas_consumidas'] . '</span>'
+                : $row['horas_consumidas'];
+            $data[] = $sub_array;
+        }
+
+        $results = array(
+            "client_rs" => $datos[0]['client_rs'] ?? '',
+            "producto" => $datos[0]['producto'] ?? '',
+            "sEcho" => 1,
+            "iTotalRecords" => count($data),
+            "iTotalDisplayRecords" => count($data),
+            "aaData" => $data
+        );
+
+        echo json_encode($results);
         break;
 
     default:
