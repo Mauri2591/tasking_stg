@@ -108,7 +108,7 @@ if (isset($_SESSION['usu_id'])) {
                 dataType: "json",
                 success: function(response) {
 
-$("#cliente").text((response.client_rs + " - " + response.producto).toUpperCase());
+                    $("#cliente").text((response.client_rs + " - " + response.producto).toUpperCase());
                     $("#tableDetalleStatus").DataTable({
                         destroy: true,
                         data: response.aaData,
@@ -148,7 +148,6 @@ $("#cliente").text((response.client_rs + " - " + response.producto).toUpperCase(
             "bDestroy": true,
             "responsive": true,
             "bInfo": true,
-            "iDisplayLength": 7,
             "autoWith": false,
             "language": {
                 "sProcessing": "Procesando..",
