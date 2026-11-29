@@ -127,7 +127,7 @@ if (isset($_SESSION['usu_id'])) {
             "aServerSide": true,
             dom: 'Bfrtip',
             "searching": true,
-            lenghtChange: false,
+            lengthChange: false,
             colReorder: true,
             buttons: [
                 'copyHtml5',
@@ -148,7 +148,8 @@ if (isset($_SESSION['usu_id'])) {
             "bDestroy": true,
             "responsive": true,
             "bInfo": true,
-            "autoWith": false,
+            "iDisplayLength": 20,
+            autoWidth: false,
             "language": {
                 "sProcessing": "Procesando..",
                 "sLengthMenu": "Mostrar _MENU_ registros",
