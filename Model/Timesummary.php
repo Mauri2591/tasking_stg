@@ -1429,7 +1429,7 @@ ORDER BY clientes.client_rs";
                 proyecto_gestionado.fech_fin,
                 dimensionamiento.hs_dimensionadas
                 -- HAVING hs_restante != ''  AND usuarios_asignados != ''
-            ORDER BY clientes.client_rs";
+            ORDER BY proyecto_gestionado.fech_inicio DESC";
             $stmt = $conn->prepare($sql);
             $stmt->execute();
         } else {
@@ -1515,7 +1515,7 @@ ORDER BY clientes.client_rs";
                 proyecto_gestionado.fech_fin,
                 dimensionamiento.hs_dimensionadas
                 -- HAVING hs_restante != '' AND usuarios_asignados != ''
-            ORDER BY clientes.client_rs";
+            ORDER BY proyecto_gestionado.fech_inicio DESC";
             $stmt = $conn->prepare($sql);
             $stmt->bindValue(":sector_id", $sector_id, PDO::PARAM_INT);
             $stmt->execute();
