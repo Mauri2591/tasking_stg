@@ -676,7 +676,7 @@ switch ($_GET['accion']) {
                 $porcentaje > 100 => '#dc3545',
                 $porcentaje == 100 => '#198754',
                 $porcentaje >= 80 => '#a3e3a5',
-                default => '#0dcaf0'
+                default => '#a3e3a5'
             };
 
             $sub_array[] = '
