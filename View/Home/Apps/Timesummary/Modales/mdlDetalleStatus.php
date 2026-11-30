@@ -3,7 +3,12 @@
         <div class="modal-content">
 
             <div class="modal-header bg-light d-block">
-                <h4 class="modal-title" id="cliente"></h4>
+                <h4 class="modal-title">
+                    <span id="badge-cliente">CLIENTE - </span>
+                    <span id="cliente">
+                    </span>
+                </h4>
+
                 <?php if ($_SESSION['sector_id'] != 9): ?>
                     <div class="text-end p-0">
                         <span><span class="badge bg-primary fs-12">Reporte</span><i onclick="descargarExcel()" class="ri-file-excel-2-fill text-success fs-22" type="button"></i></span>

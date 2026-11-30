@@ -111,7 +111,7 @@ if (isset($_SESSION['usu_id'])) {
         function resetDetalleStatus() {
             $("#cliente, #productos, #horas_total, #inicio, #fin, #dimensionamiento").text("");
 
-            $("#badge_inicio, #badge_fin, #badge_horas_total, #badge_dimensionamiento, #badge_producto").hide();
+            $("#badge_inicio, #badge-cliente, #badge_fin, #badge_horas_total, #badge_dimensionamiento, #badge_producto").hide();
 
             if ($.fn.DataTable.isDataTable("#tableDetalleStatus")) {
                 $("#tableDetalleStatus").DataTable().clear().draw();
@@ -150,6 +150,7 @@ if (isset($_SESSION['usu_id'])) {
                     $("#fin").text(response.fin || "No posee");
 
                     // Visibilidad de badges
+                    $("#badge-cliente").toggle(tieneDatos);
                     $("#badge_inicio, #badge_fin").toggle(tieneDatos);
                     $("#badge_producto").toggle(Boolean(response.producto));
                     $("#badge_dimensionamiento").toggle(Boolean(response.dimensionamiento));
