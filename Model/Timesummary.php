@@ -1417,7 +1417,7 @@ ORDER BY clientes.client_rs";
                 GROUP BY tc.id_proyecto_gestionado, tc.usu_id, tm_usuario.usu_correo
             ) AS horas_usuarios ON horas_usuarios.id_proyecto_gestionado = proyecto_gestionado.id
             LEFT JOIN tm_estados ON proyecto_gestionado.estados_id = tm_estados.estados_id
-            WHERE proyecto_gestionado.estados_id IN (1,2,3,14)
+            WHERE proyecto_gestionado.estados_id IN (1,2,3,4,14)
             GROUP BY 
                 proyecto_gestionado.id,
                 clientes.client_id,
@@ -1503,7 +1503,7 @@ ORDER BY clientes.client_rs";
                 GROUP BY tc.id_proyecto_gestionado, tc.usu_id, tm_usuario.usu_nom
             ) AS horas_usuarios ON horas_usuarios.id_proyecto_gestionado = proyecto_gestionado.id
             LEFT JOIN tm_estados ON proyecto_gestionado.estados_id = tm_estados.estados_id
-            WHERE sectores.sector_id IN (:sector_id,5) AND proyecto_gestionado.estados_id IN (1,2,3,14)
+            WHERE sectores.sector_id IN (:sector_id,5) AND proyecto_gestionado.estados_id IN (1,2,3,4,14)
             GROUP BY 
                 proyecto_gestionado.id,
                 clientes.client_id,
