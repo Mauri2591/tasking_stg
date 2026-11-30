@@ -25,6 +25,17 @@ if (isset($_SESSION['usu_id'])) {
             overflow-y: auto;
             overflow-x: hidden;
         }
+
+        #tableStatus th:nth-child(-n+2),
+        #tableStatus td:nth-child(-n+2) {
+            white-space: nowrap;
+            min-width: 100px;
+        }
+
+        #tableStatus td:nth-child(-n+2) .badge {
+            white-space: nowrap;
+        }
+        
     </style>
 
     <div class="page-content">
@@ -45,11 +56,11 @@ if (isset($_SESSION['usu_id'])) {
 
             <!-- Contenido principal -->
             <div class="card p-3">
-                <table id="tableStatus">
+                <table id="tableStatus" style="width: 100%;">
                     <thead>
                         <tr>
-                            <th style="text-align: center;">Fecha Inicio</th>
-                            <th style="text-align: center;">Fecha Fin</th>
+                            <th style="text-align: center;">Inicio</th>
+                            <th style="text-align: center;">Fin</th>
                             <th style="text-align: center;">Cliente</th>
                             <th style="text-align: center;">Producto</th>
                             <th style="text-align: center;">Sector</th>
@@ -165,10 +176,11 @@ if (isset($_SESSION['usu_id'])) {
             },
             "order": [],
             "bDestroy": true,
-            "responsive": true,
+            "responsive": false,
             "bInfo": true,
             "iDisplayLength": 10,
-            "autoWidth": false,
+            "scrollX": true,
+            "autoWidth": true,
             "language": {
                 "sProcessing": "Procesando..",
                 "sLengthMenu": "Mostrar _MENU_ registros",
