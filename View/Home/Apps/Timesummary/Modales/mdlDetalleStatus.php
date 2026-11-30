@@ -5,10 +5,12 @@
             <div class="modal-header bg-light d-block">
                 <input id="idProyectoDetalle" type="hidden" hidden>
                 <h4 class="modal-title" id="cliente"></h4>
-                
-                <div class="text-end p-0">
-                    <span><span class="badge bg-primary fs-12">Reporte</span><i onclick="descargarExcel()" class="ri-file-excel-2-fill text-success fs-22" type="button"></i></span>
-                </div>
+
+                <?php if ($_SESSION['sector_id'] != 9): ?>
+                    <div class="text-end p-0">
+                        <span><span class="badge bg-primary fs-12">Reporte</span><i onclick="descargarExcel()" class="ri-file-excel-2-fill text-success fs-22" type="button"></i></span>
+                    </div>
+                <?php endif; ?>
                 <div class="d-flex flex-column align-items-start gap-1">
 
                     <span class="badge border border-primary text-primary fs-12" id="badge_producto">
