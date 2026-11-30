@@ -1091,8 +1091,8 @@ class Reportes
 
         foreach ($datos as $row) {
             $hoja->fromArray([
-                $row["usu_correo"],
-                $row["sector"],
+                strtolower($row["usu_correo"]),
+                strtoupper($row["sector"]),
                 $row["horas_consumidas"]
             ], null, "A" . $fila);
 
