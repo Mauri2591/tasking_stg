@@ -145,7 +145,7 @@ if (isset($_SESSION['usu_id'])) {
                     $("#cliente").text(String(response.client_rs ?? "").toUpperCase());
                     $("#productos").text(String(response.producto || "No posee").toUpperCase());
                     $("#horas_total").text(response.horas_total ?? "");
-                    $("#dimensionamiento").text(response.dimensionamiento ?? "No posee");
+                    $("#dimensionamiento").text(response.dimensionamiento+" hs" ?? "No posee");
                     $("#inicio").text(response.inicio || "No posee");
                     $("#fin").text(response.fin || "No posee");
 
