@@ -1071,21 +1071,23 @@ class Reportes
         $horas_total = $datos[0]['horas_total'] ?? '00:00';
         $inicio = !empty($datos[0]['inicio']) ? $datos[0]['inicio'] : 'No posee';
         $fin = !empty($datos[0]['fin']) ? $datos[0]['fin'] : 'No posee';
+        $dimensionamiento = !empty($datos[0]['dimensionamiento']) ? $datos[0]['dimensionamiento'] : 'No posee';
 
         $hoja->setTitle("Detalle de horas");
         $hoja->setCellValue('A1', "Cliente: " . $cliente);
         $hoja->setCellValue('A2', "Producto: " . $producto);
         $hoja->setCellValue('A3', "Fecha inicio: " . $inicio);
         $hoja->setCellValue('A4', "Fecha fin: " . $fin);
-        $hoja->setCellValue('A5', "Horas cargadas total: " . $horas_total);
+        $hoja->setCellValue('A5', "Dimensionamiento: " . $dimensionamiento);
+        $hoja->setCellValue('A6', "Horas cargadas total: " . $horas_total);
 
         $hoja->fromArray([
             "Usuario",
             "Sector",
             "Horas consumidas"
-        ], null, "A7");
+        ], null, "A8");
 
-        $fila = 8;
+        $fila = 9;
 
         foreach ($datos as $row) {
             $hoja->fromArray([
@@ -1097,10 +1099,10 @@ class Reportes
             $fila++;
         }
 
-        $hoja->getStyle("A1:A5")->getFont()->setBold(true);
-        $hoja->getStyle("A7:D7")->getFont()->setBold(true);
+        $hoja->getStyle("A1:A6")->getFont()->setBold(true);
+        $hoja->getStyle("A8:D8")->getFont()->setBold(true);
 
-        foreach (["A", "B", "C", "D"] as $columna) {
+        foreach (["A", "B", "C"] as $columna) {
             $hoja->getColumnDimension($columna)->setAutoSize(true);
         }
 
