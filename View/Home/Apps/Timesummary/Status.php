@@ -35,7 +35,6 @@ if (isset($_SESSION['usu_id'])) {
         #tableStatus td:nth-child(-n+2) .badge {
             white-space: nowrap;
         }
-        
     </style>
 
     <div class="page-content">
@@ -103,8 +102,18 @@ if (isset($_SESSION['usu_id'])) {
             }
         });
 
-        $(document).on("click", ".btn-ver-detalle", (event) => {
+        function resetDetalleStatus() {
+            $("#cliente, #productos, #horas_total, #inicio, #fin, #dimensionamiento").text("");
 
+            $("#badge_inicio, #badge_fin, #badge_horas_total, #badge_dimensionamiento, #badge_producto").hide();
+
+            if ($.fn.DataTable.isDataTable("#tableDetalleStatus")) {
+                $("#tableDetalleStatus").DataTable().clear().draw();
+            }
+        }
+
+        $(document).on("click", ".btn-ver-detalle", (event) => {
+            resetDetalleStatus();
             const id = event.currentTarget.dataset.id;
             proyectoIdExcel = id;
 
@@ -118,25 +127,27 @@ if (isset($_SESSION['usu_id'])) {
                 },
                 dataType: "json",
                 success: function(response) {
-                    $("#cliente").text(String(response.client_rs ?? "").toUpperCase());
-                    $("#productos").text(String(response.producto ?? "").toUpperCase());
-                    $("#horas_total").text(response.horas_total ?? "");
-                    $("#inicio").text(response.inicio ?? "");
-                    $("#fin").text(response.fin ?? "");
 
+                    const tieneDatos = Boolean(response.client_rs);
+
+                    // Asignación de valores
+                    $("#cliente").text(String(response.client_rs ?? "").toUpperCase());
+                    $("#productos").text(String(response.producto || "No posee").toUpperCase());
+                    $("#horas_total").text(response.horas_total ?? "");
+                    $("#dimensionamiento").text(response.dimensionamiento ?? "No posee");
                     $("#inicio").text(response.inicio || "No posee");
                     $("#fin").text(response.fin || "No posee");
 
-                    $("#badge_inicio").toggle(Boolean(response.inicio));
-                    $("#badge_fin").toggle(Boolean(response.fin));
-
-                    $("#badge_horas_total").toggle(Boolean(response.horas_total));
+                    // Visibilidad de badges
+                    $("#badge_inicio, #badge_fin").toggle(tieneDatos);
+                    $("#badge_producto").toggle(Boolean(response.producto));
                     $("#badge_dimensionamiento").toggle(Boolean(response.dimensionamiento));
-                    $("#dimensionamiento").text(response.dimensionamiento || "No posee");
+                    $("#badge_horas_total").toggle(Boolean(response.horas_total));
 
+                    // Tabla de detalle
                     $("#tableDetalleStatus").DataTable({
                         destroy: true,
-                        data: response.aaData,
+                        data: response.aaData ?? [],
                         paging: false,
                         searching: false,
                         info: false,
