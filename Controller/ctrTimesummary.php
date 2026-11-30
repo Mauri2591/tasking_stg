@@ -668,18 +668,29 @@ switch ($_GET['accion']) {
             $sub_array[] = $row['client_rs'];
             $sub_array[] = $row['producto'];
             $sub_array[] = '<span class="badge" style="background-color: ' . $row['color_sector'] . ';">' . $row['sector'] . '</span>';
+
+            $porcentaje = (float) ($row['porcentaje_avance'] ?? 0);
+            $anchoBarra = min(100, max(0, $porcentaje));
+
+            $colorBarra = match (true) {
+                $porcentaje > 100 => 'bg-danger',
+                $porcentaje == 100 => 'bg-success',
+                $porcentaje >= 80 => 'bg-warning',
+                default => 'bg-info'
+            };
+
             $sub_array[] = '
     <div style="display: flex; align-items: center; gap: 8px; justify-content: center;">
-        <div class="progress" title="' . $row['horas_consumidas_total'] . 'hs" 
-             style="height: 15px; flex: 1; min-width: 120px; cursor: text;">
-            <div class="progress-bar bg-info" role="progressbar"
-                 style="width: ' . $row['porcentaje_avance'] . '%;"
-                 aria-valuenow="' . $row['porcentaje_avance'] . '"
+        <div class="progress" title="' . $row['horas_consumidas_total'] . ' hs"
+             style="height: 15px; flex: 1; min-width: 65px; cursor: text;">
+            <div class="progress-bar ' . $colorBarra . '" role="progressbar"
+                 style="width: ' . $anchoBarra . '%;"
+                 aria-valuenow="' . $anchoBarra . '"
                  aria-valuemin="0"
                  aria-valuemax="100">
             </div>
         </div>
-        <span style="min-width: 35px; font-weight: bold;">' . $row['porcentaje_avance'] . '%</span>
+        <span style="min-width: 45px; font-weight: bold;">' . $porcentaje . '%</span>
     </div>';
             $sub_array[] = '<div class="cell-scroll">' . strtolower($row['usuarios_asignados']) . '</div>';
             $sub_array[] = '<span class="badge" style=background-color:' . $row['estado_color'] . '>' . $row['estado'] . '</span>';
