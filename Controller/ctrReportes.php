@@ -5,7 +5,7 @@ require_once __DIR__ . "/../Model/Proyectos.php";
 require_once __DIR__ . "/../Model/Clases/Reportes.php";
 require_once __DIR__ . "/../Model/Timesummary.php";
 require_once __DIR__ . "/../Model/Auditoria.php";
-require_once __DIR__."/../Model/Clases/Headers.php";
+require_once __DIR__ . "/../Model/Clases/Headers.php";
 
 Headers::validar_sesion();
 
@@ -134,6 +134,25 @@ switch ($_GET['case'] ?? null) {
             Reportes::get_audit_proyectos_x_fecha($datos, 'Todos', 'los registros');
         }
         break;
+
+    case 'descargarExcelTimesummaryPorCliente':
+
+        $id = (int) ($_GET['id'] ?? 0);
+
+        if ($id <= 0) {
+            http_response_code(400);
+            exit("ID de proyecto inválido.");
+        }
+
+        $datos = $timesummary->horasCargasUsuarios($id);
+
+        if (empty($datos)) {
+            http_response_code(404);
+            exit("No hay datos para generar el reporte.");
+        }
+
+        Reportes::getReporteHorasUsuarios($datos);
+        exit;
 
     default:
         echo "Endpoint no reconocido";

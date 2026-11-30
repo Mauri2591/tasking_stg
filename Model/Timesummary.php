@@ -1535,12 +1535,22 @@ ORDER BY clientes.client_rs";
     tm_categoria.cat_nom AS producto,
     sectores.sector_nombre AS sector,
     sectores.color AS color_sector,
-    TIME_FORMAT(
+DATE_FORMAT(proyecto_gestionado.fech_inicio, '%d-%m-%Y') AS inicio,
+DATE_FORMAT(proyecto_gestionado.fech_fin, '%d-%m-%Y') AS fin,
+TIME_FORMAT(
         SEC_TO_TIME(
             COALESCE(SUM(TIME_TO_SEC(timesummary_carga.horas_consumidas)), 0)
         ),
         '%H:%i'
-    ) AS horas_consumidas
+    ) AS horas_consumidas,
+    TIME_FORMAT(
+    SEC_TO_TIME(
+        SUM(
+            COALESCE(SUM(TIME_TO_SEC(timesummary_carga.horas_consumidas)), 0)
+        ) OVER ()
+    ),
+    '%H:%i'
+) AS horas_total
 FROM proyecto_gestionado
 INNER JOIN proyecto_cantidad_servicios
     ON proyecto_cantidad_servicios.id = proyecto_gestionado.id_proyecto_cantidad_servicios
@@ -1559,7 +1569,7 @@ LEFT JOIN timesummary_carga
     ON timesummary_carga.usu_id = usuario_proyecto.usu_asignado
     AND timesummary_carga.id_proyecto_gestionado = proyecto_gestionado.id
     AND timesummary_carga.est = 1
-WHERE proyecto_gestionado.id = :id
+WHERE proyecto_gestionado.id = :id AND sectores.sector_id != 9
 GROUP BY
     clientes.client_rs,
     tm_usuario.usu_id,

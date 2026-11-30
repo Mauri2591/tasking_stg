@@ -96,6 +96,7 @@ if (isset($_SESSION['usu_id'])) {
         $(document).on("click", ".btn-ver-detalle", (event) => {
 
             const id = event.currentTarget.dataset.id;
+            proyectoIdExcel = id;
 
             $("#mdlDetalleStatus").modal("show");
 
@@ -107,8 +108,19 @@ if (isset($_SESSION['usu_id'])) {
                 },
                 dataType: "json",
                 success: function(response) {
+                    $("#cliente").text(String(response.client_rs ?? "").toUpperCase());
+                    $("#productos").text(String(response.producto ?? "").toUpperCase());
+                    $("#horas_total").text(response.horas_total ?? "");
+                    $("#inicio").text(response.inicio ?? "");
+                    $("#fin").text(response.fin ?? "");
 
-                    $("#cliente").text((response.client_rs + " - " + response.producto).toUpperCase());
+                    $("#inicio").text(response.inicio || "No posee");
+                    $("#fin").text(response.fin || "No posee");
+
+                    $("#badge_inicio").toggle(Boolean(response.inicio));
+                    $("#badge_fin").toggle(Boolean(response.fin));
+
+                    $("#badge_horas_total").toggle(Boolean(response.horas_total));
                     $("#tableDetalleStatus").DataTable({
                         destroy: true,
                         data: response.aaData,
@@ -116,25 +128,32 @@ if (isset($_SESSION['usu_id'])) {
                         searching: false,
                         info: false,
                         ordering: true,
-                        order: []
+                        order: [],
+                        dom: 'Brt',
+                        buttons: [{
+                            extend: "excelHtml5",
+                            className: "d-none",
+                            title: "Detalle de horas - " + response.client_rs,
+                            filename: "Horas_" + response.client_rs,
+                            exportOptions: {
+                                columns: ":visible"
+                            }
+                        }]
                     });
                 }
             });
         });
 
+
         tabla = $("#tableStatus").dataTable({
             "aProcessing": true,
             "aServerSide": true,
-            dom: 'Bfrtip',
-            "searching": true,
-            lenghtChange: false,
-            colReorder: true,
-            buttons: [
-                'copyHtml5',
-                'excelHtml5',
-                'csvHtml5',
-                'pdfHtml5'
-            ],
+            dom: 'Blfrtip',
+            "lengthChange": true,
+            "pageLength": 50,
+            "lengthMenu": [10, 20, 50, 100],
+            "paging": true,
+            "pagingType": "full_numbers",
             "ajax": {
                 url: URL + "Controller/ctrTimesummary.php?accion=getProyectosStatus",
                 type: "post",
@@ -149,7 +168,7 @@ if (isset($_SESSION['usu_id'])) {
             "responsive": true,
             "bInfo": true,
             "iDisplayLength": 10,
-            "autoWith": false,
+            "autoWidth": false,
             "language": {
                 "sProcessing": "Procesando..",
                 "sLengthMenu": "Mostrar _MENU_ registros",
@@ -176,4 +195,12 @@ if (isset($_SESSION['usu_id'])) {
             }
         });
     });
+
+    function descargarExcel() {
+        if (!proyectoIdExcel) return;
+
+        window.location.href = URL +
+            "Controller/ctrReportes.php?case=descargarExcelTimesummaryPorCliente&id=" +
+            encodeURIComponent(proyectoIdExcel);
+    }
 </script>

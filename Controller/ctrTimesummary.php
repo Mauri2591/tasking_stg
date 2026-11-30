@@ -719,6 +719,10 @@ switch ($_GET['accion']) {
         $results = array(
             "client_rs" => $datos[0]['client_rs'] ?? '',
             "producto" => $datos[0]['producto'] ?? '',
+            "color_sector" => $datos[0]['color_sector'] ?? '',
+            "horas_total" => $datos[0]['horas_total'] ?? '',
+            "inicio" => $datos[0]['inicio'] ?? '',
+            "fin" => $datos[0]['fin'] ?? '',
             "sEcho" => 1,
             "iTotalRecords" => count($data),
             "iTotalDisplayRecords" => count($data),

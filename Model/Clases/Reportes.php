@@ -941,7 +941,7 @@ class Reportes
             $fecha_fmt   = $fecha_parts[0] ?? $row['fecha'];
             $hora_fmt    = $fecha_parts[1] ?? '';
 
-            $posicion_recurrencia=($row['posicion_recurrencia'] != null || $row['posicion_recurrencia'] != '') ? ' - '.$row['posicion_recurrencia'] : '';
+            $posicion_recurrencia = ($row['posicion_recurrencia'] != null || $row['posicion_recurrencia'] != '') ? ' - ' . $row['posicion_recurrencia'] : '';
             $filas .= "
             <tr>
                 <td style=text-align:center>{$row['refProy']}</td>
@@ -1058,6 +1058,58 @@ class Reportes
             : "audit_proyectos_{$desde}_{$hasta}.pdf";
 
         $dompdf->stream($nombre_archivo, ['Attachment' => true]);
+        exit;
+    }
+
+    public static function getReporteHorasUsuarios($datos)
+    {
+        $excel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $hoja = $excel->getActiveSheet();
+
+        $cliente = strtoupper($datos[0]['client_rs'] ?? '');
+        $producto = strtoupper($datos[0]['producto'] ?? '');
+        $horas_total = $datos[0]['horas_total'] ?? '00:00';
+        $inicio = !empty($datos[0]['inicio']) ? $datos[0]['inicio'] : 'No posee';
+        $fin = !empty($datos[0]['fin']) ? $datos[0]['fin'] : 'No posee';
+
+        $hoja->setTitle("Detalle de horas");
+        $hoja->setCellValue('A1', "Cliente: " . $cliente);
+        $hoja->setCellValue('A2', "Producto: " . $producto);
+        $hoja->setCellValue('A3', "Fecha inicio: " . $inicio);
+        $hoja->setCellValue('A4', "Fecha fin: " . $fin);
+        $hoja->setCellValue('A5', "Horas cargadas total: " . $horas_total);
+
+        $hoja->fromArray([
+            "Usuario",
+            "Sector",
+            "Horas consumidas"
+        ], null, "A7");
+
+        $fila = 8;
+
+        foreach ($datos as $row) {
+            $hoja->fromArray([
+                $row["usu_correo"],
+                $row["sector"],
+                $row["horas_consumidas"]
+            ], null, "A" . $fila);
+
+            $fila++;
+        }
+
+        $hoja->getStyle("A1:A5")->getFont()->setBold(true);
+        $hoja->getStyle("A7:D7")->getFont()->setBold(true);
+
+        foreach (["A", "B", "C", "D"] as $columna) {
+            $hoja->getColumnDimension($columna)->setAutoSize(true);
+        }
+
+        header("Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        header('Content-Disposition: attachment; filename="Detalle_Horas.xlsx"');
+        header("Cache-Control: max-age=0");
+
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($excel);
+        $writer->save("php://output");
         exit;
     }
 }

@@ -2,9 +2,27 @@
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
 
-            <div class="modal-header bg-light">
-                <h5><span class="modal-title fs-18" id="cliente"></span><span class="producto"></span></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal-header bg-light d-block">
+                <input id="idProyectoDetalle" type="hidden" hidden>
+                <h4 class="modal-title" id="cliente"></h4>
+                <div class="text-end">
+                    <span><span class="badge bg-primary fs-12">Reporte</span><i onclick="descargarExcel()" class="ri-file-excel-2-fill text-success fs-22" type="button"></i></span>
+                </div>
+                <div class="d-flex flex-column align-items-start gap-1">
+                    <span class="badge border border-primary text-primary fs-12" id="productos"></span>
+
+                    <span class="badge border border-primary text-primary fs-12" id="badge_horas_total">
+                        Horas cargadas total: <span id="horas_total"></span>
+                    </span>
+
+                    <span class="badge border border-primary text-primary fs-12">
+                        Fecha inicio: <span id="inicio"></span>
+                    </span>
+
+                    <span class="badge border border-primary text-primary fs-12">
+                        Fecha fin: <span id="fin"></span>
+                    </span>
+                </div>
             </div>
 
             <div class="modal-body">

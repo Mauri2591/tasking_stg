@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta content="Premium Multipurpose Admin & Dashboard Template" name="description" />
     <meta content="Themesbrand" name="author" />
-    
+
     <!-- App favicon -->
     <link rel="shortcut icon"
         href="<?php echo URL; ?>/View/Home/Public/velzon/assets/images/portada_tasking.png?sheet=<?php echo rand(); ?>">
@@ -26,7 +26,7 @@
     <!-- DataTables 1.13 compatible con Buttons -->
     <link rel="stylesheet" href="https://cdn.datatables.net/2.2.2/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css">
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <!-- Icons Css -->
     <link href="<?php echo URL ?>/View/Home/Public/velzon/assets/css/icons.min.css?sheet=<?php echo rand(); ?>"
         rel="stylesheet" type="text/css" />
