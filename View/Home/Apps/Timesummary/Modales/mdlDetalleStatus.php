@@ -11,6 +11,10 @@
                 <div class="d-flex flex-column align-items-start gap-1">
                     <span class="badge border border-primary text-primary fs-12" id="productos"></span>
 
+                    <span class="badge border border-primary text-primary fs-12" id="badge_dimensionamiento">
+                        Dimensionamiento: <span id="dimensionamiento"></span>
+                    </span>
+
                     <span class="badge border border-primary text-primary fs-12" id="badge_horas_total">
                         Horas cargadas total: <span id="horas_total"></span>
                     </span>

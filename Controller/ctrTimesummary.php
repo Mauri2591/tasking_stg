@@ -668,7 +668,6 @@ switch ($_GET['accion']) {
             $sub_array[] = $row['client_rs'];
             $sub_array[] = $row['producto'];
             $sub_array[] = '<span class="badge" style="background-color: ' . $row['color_sector'] . ';">' . $row['sector'] . '</span>';
-            $sub_array[] = $row['dimensionamiento'];
             $sub_array[] = '
     <div style="display: flex; align-items: center; gap: 8px; justify-content: center;">
         <div class="progress" title="' . $row['horas_consumidas_total'] . 'hs" 
@@ -723,6 +722,7 @@ switch ($_GET['accion']) {
             "horas_total" => $datos[0]['horas_total'] ?? '',
             "inicio" => $datos[0]['inicio'] ?? '',
             "fin" => $datos[0]['fin'] ?? '',
+            "dimensionamiento" => $datos[0]['dimensionamiento'],
             "sEcho" => 1,
             "iTotalRecords" => count($data),
             "iTotalDisplayRecords" => count($data),

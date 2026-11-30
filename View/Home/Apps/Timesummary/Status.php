@@ -64,7 +64,6 @@ if (isset($_SESSION['usu_id'])) {
                             <th style="text-align: center;">Cliente</th>
                             <th style="text-align: center;">Producto</th>
                             <th style="text-align: center;">Sector</th>
-                            <th style="text-align: center;">Dimensionamiento</th>
                             <th style="text-align: center;">Avances</th>
                             <th style="text-align: center;">Usuarios</th>
                             <th style="text-align: center;">Estado</th>
@@ -132,6 +131,9 @@ if (isset($_SESSION['usu_id'])) {
                     $("#badge_fin").toggle(Boolean(response.fin));
 
                     $("#badge_horas_total").toggle(Boolean(response.horas_total));
+                    $("#badge_dimensionamiento").toggle(Boolean(response.dimensionamiento));
+                    $("#dimensionamiento").text(response.dimensionamiento || "No posee");
+
                     $("#tableDetalleStatus").DataTable({
                         destroy: true,
                         data: response.aaData,

@@ -1535,6 +1535,7 @@ ORDER BY clientes.client_rs";
     tm_categoria.cat_nom AS producto,
     sectores.sector_nombre AS sector,
     sectores.color AS color_sector,
+    dimensionamiento.hs_dimensionadas AS dimensionamiento,
 DATE_FORMAT(proyecto_gestionado.fech_inicio, '%d-%m-%Y') AS inicio,
 DATE_FORMAT(proyecto_gestionado.fech_fin, '%d-%m-%Y') AS fin,
 TIME_FORMAT(
@@ -1558,6 +1559,7 @@ INNER JOIN proyectos
     ON proyectos.proy_id = proyecto_cantidad_servicios.proy_id
 INNER JOIN clientes
     ON clientes.client_id = proyectos.client_id
+    LEFT JOIN dimensionamiento ON dimensionamiento.id_proyecto_gestionado=proyecto_gestionado.id
 INNER JOIN tm_categoria ON tm_categoria.cat_id=proyecto_gestionado.cat_id
 LEFT JOIN usuario_proyecto
     ON usuario_proyecto.id_proyecto_gestionado = proyecto_gestionado.id
