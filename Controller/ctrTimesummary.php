@@ -665,8 +665,8 @@ switch ($_GET['accion']) {
                     ? date('d-m-Y', strtotime($row['fech_fin']))
                     : null
             );
-            $sub_array[] = '<span class="badge text-dark">'.strtoupper($row['client_rs']).'</span>';
-            $sub_array[] = '<span class="badge text-dark">'.strtoupper($row['producto']).'</span>';
+            $sub_array[] = '<span class="badge text-dark">' . strtoupper($row['client_rs']) . '</span>';
+            $sub_array[] = '<span class="badge text-dark">' . strtoupper($row['producto']) . '</span>';
             $sub_array[] = '<span class="badge" style="background-color: ' . $row['color_sector'] . ';">' . $row['sector'] . '</span>';
 
             $porcentaje = (float) ($row['porcentaje_avance'] ?? 0);
@@ -680,25 +680,35 @@ switch ($_GET['accion']) {
             };
 
             $sub_array[] = '
-    <div style="display: flex; align-items: center; gap: 8px; justify-content: center;">
-        <div class="progress" title="' . $row['horas_consumidas_total'] . ' hs"
-             style="height: 15px; flex: 1; min-width: 65px; cursor: text;">
-            <div class="progress-bar" role="progressbar"
-                 style="width: ' . $anchoBarra . '%; background-color: ' . $color . ';"
-                 aria-valuenow="' . $anchoBarra . '"
-                 aria-valuemin="0"
-                 aria-valuemax="100">
-            </div>
-        </div>
-        <span style="min-width: 45px; font-weight: bold; color: ' . $color . ';">
-            ' . $porcentaje . '%
-        </span>
-    </div>';
+                <div style="display: flex; align-items: center; gap: 8px; justify-content: center;">
+                    <div class="progress" title="' . $row['horas_consumidas_total'] . ' hs"
+                        style="height: 15px; flex: 1; min-width: 65px; cursor: text;">
+                        <div class="progress-bar" role="progressbar"
+                            style="width: ' . $anchoBarra . '%; background-color: ' . $color . ';"
+                            aria-valuenow="' . $anchoBarra . '"
+                            aria-valuemin="0"
+                            aria-valuemax="100">
+                        </div>
+                    </div>
+                    <span style="min-width: 45px; font-weight: bold; color: ' . $color . ';">
+                        ' . $porcentaje . '%
+                    </span>
+                </div>';
+
             $sub_array[] = '<div class="cell-scroll usuarios-lista">' .
                 str_replace(', ', '<br>', htmlspecialchars(strtolower($row['usuarios_asignados'] ?? ''))) .
                 '</div>';
             $sub_array[] = '<span class="badge" style=background-color:' . $row['estado_color'] . '>' . $row['estado'] . '</span>';
-            $sub_array[] = '<button type="button" class="btn btn-sm btn-ver-detalle" data-id="' . $row['id_proyecto_gestionado'] . '"><i class="ri-eye-fill fs-16 text-primary"></i></button>';
+            $urlProyecto = URL . 'View/Home/Gestion/Sectores/GestionarProy/?p='
+                . urlencode(Openssl::set_ssl_encrypt($row['id_proyecto_cantidad_servicios']))
+                . '&pg='
+                . urlencode(Openssl::set_ssl_encrypt($row['id_proyecto_gestionado']));
+            $sub_array[] = '<button type="button"
+                class="btn btn-sm btn-ver-detalle"
+                data-id="' . $row['id_proyecto_gestionado'] . '"
+                data-url-proyecto="' . htmlspecialchars($urlProyecto, ENT_QUOTES, 'UTF-8') . '">
+                <i class="ri-eye-fill fs-16 text-primary"></i>
+            </button>';
             $data[] = $sub_array;
         }
         $results = array(
@@ -711,16 +721,12 @@ switch ($_GET['accion']) {
         break;
 
     case 'horasCargasUsuarios':
-
         $datos = $timesummary->horasCargasUsuarios((int) $_POST['id']);
         $data = array();
-
         foreach ($datos as $row) {
-
             if (empty($row['usu_id'])) {
                 continue;
             }
-
             $sub_array = array();
             $sub_array[] = htmlspecialchars(strtolower($row['usu_correo']));
             $sub_array[] = '<span class="badge" style=background-color:' . $row['color_sector'] . '>' . htmlspecialchars($row['sector']) . '</span>';
@@ -729,7 +735,6 @@ switch ($_GET['accion']) {
                 : $row['horas_consumidas'];
             $data[] = $sub_array;
         }
-
         $results = array(
             "client_rs" => $datos[0]['client_rs'] ?? '',
             "producto" => $datos[0]['producto'] ?? '',
@@ -743,7 +748,6 @@ switch ($_GET['accion']) {
             "iTotalDisplayRecords" => count($data),
             "aaData" => $data
         );
-
         echo json_encode($results);
         break;
 

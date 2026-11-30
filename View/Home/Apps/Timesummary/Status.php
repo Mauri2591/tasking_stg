@@ -120,8 +120,13 @@ if (isset($_SESSION['usu_id'])) {
 
         $(document).on("click", ".btn-ver-detalle", (event) => {
             resetDetalleStatus();
+
             const id = event.currentTarget.dataset.id;
+            const urlProyecto = event.currentTarget.dataset.urlProyecto;
+
             proyectoIdExcel = id;
+
+            $("#badge_ver_proyecto").attr("data-url-proyecto", urlProyecto);
 
             $("#mdlDetalleStatus").modal("show");
 
@@ -172,6 +177,12 @@ if (isset($_SESSION['usu_id'])) {
                     });
                 }
             });
+        });
+
+        $(document).on("click", "#badge_ver_proyecto", (event) => {
+            const urlProyecto = event.currentTarget.dataset.urlProyecto;
+            if (!urlProyecto) return;
+            window.open(urlProyecto, "_blank", "noopener,noreferrer");
         });
 
 

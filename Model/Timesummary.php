@@ -1350,6 +1350,7 @@ ORDER BY clientes.client_rs";
         if ($sector_id == 4 || $sector_id == 9) {
             $sql = "SELECT
                 proyecto_gestionado.id AS id_proyecto_gestionado,
+                proyecto_gestionado.id_proyecto_cantidad_servicios AS id_proyecto_cantidad_servicios,
                 clientes.client_id,
                 clientes.client_rs,
                 proyecto_gestionado.fech_inicio,
@@ -1435,6 +1436,7 @@ ORDER BY clientes.client_rs";
         } else {
             $sql = "SELECT
                 proyecto_gestionado.id AS id_proyecto_gestionado,
+                proyecto_gestionado.id_proyecto_cantidad_servicios AS id_proyecto_cantidad_servicios,
                 clientes.client_id,
                 clientes.client_rs,
                 proyecto_gestionado.fech_inicio,
