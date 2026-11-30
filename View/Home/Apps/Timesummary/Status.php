@@ -150,7 +150,7 @@ if (isset($_SESSION['usu_id'])) {
             "aServerSide": true,
             dom: 'Blfrtip',
             "lengthChange": true,
-            "pageLength": 50,
+            "pageLength": 10,
             "lengthMenu": [10, 20, 50, 100],
             "paging": true,
             "pagingType": "full_numbers",
