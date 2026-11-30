@@ -675,7 +675,7 @@ switch ($_GET['accion']) {
             $color = match (true) {
                 $porcentaje > 100 => '#dc3545',
                 $porcentaje == 100 => '#198754',
-                $porcentaje >= 80 => '#81C784',
+                $porcentaje >= 80 => '#a3e3a5',
                 default => '#0dcaf0'
             };
 
