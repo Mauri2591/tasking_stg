@@ -48,8 +48,8 @@ if (isset($_SESSION['usu_id'])) {
                 <table id="tableStatus">
                     <thead>
                         <tr>
-                            <th style="text-align: center;">Inicio</th>
-                            <th style="text-align: center;">Fin</th>
+                            <th style="text-align: center;">Fecha Inicio</th>
+                            <th style="text-align: center;">Fecha Fin</th>
                             <th style="text-align: center;">Cliente</th>
                             <th style="text-align: center;">Producto</th>
                             <th style="text-align: center;">Sector</th>
