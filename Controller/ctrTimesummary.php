@@ -665,8 +665,8 @@ switch ($_GET['accion']) {
                     ? date('d-m-Y', strtotime($row['fech_fin']))
                     : null
             );
-            $sub_array[] = $row['client_rs'];
-            $sub_array[] = $row['producto'];
+            $sub_array[] = '<span class="badge text-dark">'.strtoupper($row['client_rs']).'</span>';
+            $sub_array[] = '<span class="badge text-dark">'.strtoupper($row['producto']).'</span>';
             $sub_array[] = '<span class="badge" style="background-color: ' . $row['color_sector'] . ';">' . $row['sector'] . '</span>';
 
             $porcentaje = (float) ($row['porcentaje_avance'] ?? 0);
@@ -694,7 +694,9 @@ switch ($_GET['accion']) {
             ' . $porcentaje . '%
         </span>
     </div>';
-            $sub_array[] = '<div class="cell-scroll">' . strtolower($row['usuarios_asignados']) . '</div>';
+            $sub_array[] = '<div class="cell-scroll usuarios-lista">' .
+                str_replace(', ', '<br>', htmlspecialchars(strtolower($row['usuarios_asignados'] ?? ''))) .
+                '</div>';
             $sub_array[] = '<span class="badge" style=background-color:' . $row['estado_color'] . '>' . $row['estado'] . '</span>';
             $sub_array[] = '<button type="button" class="btn btn-sm btn-ver-detalle" data-id="' . $row['id_proyecto_gestionado'] . '"><i class="ri-eye-fill fs-16 text-primary"></i></button>';
             $data[] = $sub_array;

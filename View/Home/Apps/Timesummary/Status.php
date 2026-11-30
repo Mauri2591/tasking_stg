@@ -35,6 +35,13 @@ if (isset($_SESSION['usu_id'])) {
         #tableStatus td:nth-child(-n+2) .badge {
             white-space: nowrap;
         }
+
+        #tableStatus .usuarios-lista {
+            white-space: nowrap;
+            max-width: 250px;
+            overflow-x: auto;
+            font-size: 11px;
+        }
     </style>
 
     <div class="page-content">
@@ -54,7 +61,7 @@ if (isset($_SESSION['usu_id'])) {
             <!-- Fin título -->
 
             <!-- Contenido principal -->
-            <div class="card p-3">
+            <div class="card p-1">
                 <table id="tableStatus" style="width: 100%;">
                     <thead>
                         <tr>
@@ -174,7 +181,7 @@ if (isset($_SESSION['usu_id'])) {
             "aServerSide": true,
             dom: 'Blfrtip',
             "lengthChange": true,
-            "pageLength": 10,
+            "pageLength": 7,
             "lengthMenu": [10, 20, 50, 100],
             "paging": true,
             "pagingType": "full_numbers",
