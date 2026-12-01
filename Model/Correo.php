@@ -383,7 +383,7 @@ class Correo extends Conexion
         // SMTP base
         $smtpConfig = function (PHPMailer $mail) use ($remitente, $nombre_remitente) {
             $mail->isSMTP();
-
+            error_log('[Tasking SMTP] smtpConfig activo en ' . __FILE__);
             // Diagnóstico temporal: registrar las respuestas del relay SMTP
             $mail->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_SERVER;
             $mail->Debugoutput = static function ($linea, $nivel) use ($mail) {
