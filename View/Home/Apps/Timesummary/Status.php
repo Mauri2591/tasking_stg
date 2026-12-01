@@ -62,6 +62,23 @@ if (isset($_SESSION['usu_id'])) {
 
             <!-- Contenido principal -->
             <div class="card p-1">
+                <div style="display: flex; justify-content: end;">
+                    <div class="btn-group-vertical m-2" role="group">
+                        <div class="btn-group" role="group">
+                            <?php if ($_SESSION['sector_id'] != 9): ?>
+                                <button id="btnGroupVerticalDrop1" type="button"
+                                    class="btn btn-primary text-light py-0 px-2 dropdown-toggle"
+                                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Reporte
+                                </button>
+                                <div class="dropdown-menu py-1" aria-labelledby="btnGroupVerticalDrop1">
+                                    <!-- <a onclick="mdlDeReporteDocx()" class="dropdown-item" href="#"><i title="Descargar Docx" class="fs-22 text-secondary ri-file-word-fill"></i></a> -->
+                                    <a onclick="mdlDeReporteXlsx()" class="dropdown-item" href="#"><i title="Descargar Xlsx" class="fs-22 text-success ri-file-excel-fill"></i></a>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
                 <table id="tableStatus" style="width: 100%;">
                     <thead>
                         <tr>
@@ -84,6 +101,7 @@ if (isset($_SESSION['usu_id'])) {
 
     <?php
     include_once __DIR__ . "/Modales/mdlDetalleStatus.php";
+    include_once __DIR__ . "/Modales/mdlReportes.php";
     include_once __DIR__ . "/../../Public/Template/footer.php";
     ?>
 <?php } else {
@@ -145,7 +163,7 @@ if (isset($_SESSION['usu_id'])) {
                     $("#cliente").text(String(response.client_rs ?? "").toUpperCase());
                     $("#productos").text(String(response.producto || "No posee").toUpperCase());
                     $("#horas_total").text(response.horas_total ?? "");
-                    $("#dimensionamiento").text(response.dimensionamiento+" hs" ?? "No posee");
+                    $("#dimensionamiento").text(response.dimensionamiento + " hs" ?? "No posee");
                     $("#inicio").text(response.inicio || "No posee");
                     $("#fin").text(response.fin || "No posee");
 
@@ -246,4 +264,100 @@ if (isset($_SESSION['usu_id'])) {
             "Controller/ctrReportes.php?case=descargarExcelTimesummaryPorCliente&id=" +
             encodeURIComponent(proyectoIdExcel);
     }
+
+    function mdlDeReporteDocx() {
+        $("#hiddenIdClienteDocx").val('');
+        $("#getNombreClienteDocx").val('');
+        $("#nombreClienteDocx").val('');
+        $("#hiddenDocx").val('Docx');
+        $("#idCheckValidarClienteDocx").prop("checked", false);
+        $("#nombreClienteDocx").prop("disabled", true);
+        $("#mdlReportesDocx").modal("show");
+        validaridCheckValidarCliente("#idCheckValidarClienteDocx", "#nombreClienteDocx");
+        document.getElementById("nombreClienteDocx").addEventListener("input", inputNombreClienteDocx);
+    }
+
+
+    function inputNombreClienteDocx() {
+        let texto = $("#nombreClienteDocx").val().trim();
+        if (texto === "") {
+            $("#hiddenIdClienteDocx").val('');
+            $("#getNombreClienteDocx").val('');
+            return;
+        }
+        $.post(
+            "../../../../Controller/ctrTimesummary.php?accion=getNombreCliente", {
+                client_rs: texto
+            },
+            function(data) {
+                if (data && data.cliente_id) {
+                    $("#getNombreClienteDocx").val(data.client_rs);
+                    $("#hiddenIdClienteDocx").val(data.cliente_id);
+                } else {
+                    $("#getNombreClienteDocx").val('');
+                    $("#hiddenIdClienteDocx").val('');
+                }
+            },
+            "json"
+        );
+    }
+
+    function inputNombreClienteXlsx() {
+        let valor = $("#nombreClienteXlsx").val().trim();
+        if (valor === "") {
+            $("#hiddenIdClienteXlsx").val('');
+            $("#getNombreClienteXlsx").val('');
+            return;
+        }
+        $.post(
+            "../../../../Controller/ctrTimesummary.php?accion=getNombreCliente", {
+                client_rs: valor
+            },
+            function(data) {
+                if (data && data.cliente_id) {
+                    $("#getNombreClienteXlsx").val(data.client_rs);
+                    $("#hiddenIdClienteXlsx").val(data.cliente_id);
+                } else {
+                    $("#getNombreClienteXlsx").val('');
+                    $("#hiddenIdClienteXlsx").val('');
+                }
+            },
+            "json"
+        );
+    }
+
+    function validaridCheckValidarCliente(idCheck, idInput) {
+        $(idCheck).off("change");
+        $(idCheck).on("change", function() {
+            const checked = $(this).is(":checked");
+            $(this).val(checked ? "SI" : "NO");
+            $(idInput).prop("disabled", !checked);
+        });
+    }
+function mdlDeReporteXlsx() {
+    $("#hiddenIdClienteXlsx").val('');
+    $("#getNombreClienteXlsx").val('');
+    $("#nombreClienteXlsx").val('');
+    $("#idCheckValidarClienteXlsx").prop("checked", false);
+    $("#nombreClienteXlsx").prop("disabled", true);
+
+    $("#mdlReportesXlsx").modal("show");
+
+    validaridCheckValidarCliente(
+        "#idCheckValidarClienteXlsx",
+        "#nombreClienteXlsx"
+    );
+
+    $("#idCheckValidarClienteXlsx")
+        .off("change.resetCliente")
+        .on("change.resetCliente", function () {
+            $("#hiddenIdClienteXlsx").val('');
+            $("#getNombreClienteXlsx").val('');
+            $("#nombreClienteXlsx").val('');
+        });
+
+    document
+        .getElementById("nombreClienteXlsx")
+        .addEventListener("input", inputNombreClienteXlsx);
+}
 </script>

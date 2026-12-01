@@ -50,8 +50,7 @@
                         </div>
 
                     </section>
-                    <span class="text-danger"><Strong>Nota:</Strong> Puede descargar un reporte sin filtros y traer de todos los clientes toda la info, o sino aplicar filtro por fecha y/o Cliente</span>
-
+                    <span class="text-danger fs-14"><Strong>Nota: <br></Strong> Puede descargar un reporte sin filtros y traer de todos los clientes toda la info, o sino aplicar filtro por fecha y/o Cliente. <br>Tenga en cuenta que los proyectos sin horas cargadas no saldran en el reporte</strong></span>
                 </div>
                 <div class="modal-footer mt-5">
                     <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
@@ -113,8 +112,7 @@
                         </div>
 
                     </section>
-                    <span class="text-danger"><Strong>Nota:</Strong> Puede descargar un reporte sin filtros y traer de todos los clientes toda la info, o sino aplicar filtro por fecha y/o Cliente</span>
-
+                    <span class="text-danger fs-14"><Strong>Nota: <br></Strong> Puede descargar un reporte sin filtros y traer de todos los clientes toda la info, o sino aplicar filtro por fecha y/o Cliente. <br>Tenga en cuenta que los proyectos sin horas cargadas no saldran en el reporte</strong></span>
                 </div>
                 <div class="modal-footer mt-5">
                     <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
