@@ -383,25 +383,10 @@ class Correo extends Conexion
         // SMTP base
         $smtpConfig = function (PHPMailer $mail) use ($remitente, $nombre_remitente) {
             $mail->isSMTP();
-            error_log('[Tasking SMTP] smtpConfig activo en ' . __FILE__);
-            // Diagnóstico temporal: registrar las respuestas del relay SMTP
-            $mail->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_SERVER;
-            $mail->Debugoutput = static function ($linea, $nivel) use ($mail) {
-                if (strpos($linea, 'SERVER -> CLIENT:') !== 0) {
-                    return;
-                }
-
-                error_log(sprintf(
-                    '[Tasking SMTP] correo=%s %s',
-                    $mail->getAttachments() ? 'informe' : 'clave',
-                    trim($linea)
-                ));
-            };
-
             $mail->Host       = SMTP_HOST;
             $mail->SMTPAuth   = false;
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-            $mail->Port       = (int) SMTP_PORT;
+            $mail->Port       = (int)SMTP_PORT;
             $mail->SMTPOptions = [
                 'ssl' => [
                     'verify_peer'       => false,
@@ -490,6 +475,25 @@ class Correo extends Conexion
             $this->registrarEnvio($id_proyecto_gestionado, $remitente, 'ERROR');
             return 'No se encontraron archivos físicos en el servidor';
         }
+
+        // Acá se valida el tamaño del ZIP
+        $tamanoZip = is_file($ruta_zip) ? filesize($ruta_zip) : false;
+        $maximoBytes = 10_000_000;
+
+        if ($tamanoZip === false) {
+            $this->registrarEnvio($id_proyecto_gestionado, $remitente, 'ERROR');
+            return 'No se pudo verificar el tamaño del ZIP. El correo no se envió.';
+        }
+
+        if ($tamanoZip > $maximoBytes) {
+            $this->registrarEnvio($id_proyecto_gestionado, $remitente, 'ERROR');
+            return sprintf(
+                'El ZIP pesa %s MB y supera el máximo permitido de 10 MB. '
+                    . 'Reducí el tamaño de los documentos y volvé a intentar.',
+                number_format($tamanoZip / 1_000_000, 2, ',', '.')
+            );
+        }
+
         try {
             // ========== CORREO 1: AL CLIENTE CON ZIP + CC a TODOS ==========
             $mailCliente = new PHPMailer(true);

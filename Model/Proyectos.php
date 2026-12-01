@@ -3729,7 +3729,9 @@ WHERE pg.id_proyecto_cantidad_servicios = :id_proyecto_cantidad_servicios";
             descripciones_proyecto.documento, 
             DATE_FORMAT(descripciones_proyecto.fech_crea, '%d-%m-%Y %H:%i') AS fech_crea 
             FROM descripciones_proyecto 
-            LEFT JOIN envio_correo_cliente ON envio_correo_cliente.id_proyecto_gestionado=descripciones_proyecto.id_proyecto_gestionado
+            LEFT JOIN envio_correo_cliente
+    ON envio_correo_cliente.id_proyecto_gestionado = descripciones_proyecto.id_proyecto_gestionado
+   AND envio_correo_cliente.id_descripciones_proyecto = descripciones_proyecto.id
             WHERE descripciones_proyecto.id_proyecto_gestionado=:id_proyecto_gestionado 
             AND descripciones_proyecto.documento IS NOT NULL 
             AND TRIM(descripciones_proyecto.documento) != ''
