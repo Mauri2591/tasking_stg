@@ -462,6 +462,14 @@ class Correo extends Conexion
             }
         }
         $zip->close();
+        clearstatcache(true, $ruta_zip);
+        error_log(sprintf(
+            '[Tasking correo cliente] proyecto=%d nota=%d archivos=%d zip_bytes=%s',
+            $id_proyecto_gestionado,
+            $id_descripciones_proyecto,
+            $archivos_encontrados,
+            is_file($ruta_zip) ? (string) filesize($ruta_zip) : 'no_generado'
+        ));
         if ($archivos_encontrados === 0) {
             $this->registrarEnvio($id_proyecto_gestionado, $remitente, 'ERROR');
             return 'No se encontraron archivos físicos en el servidor';
