@@ -383,10 +383,25 @@ class Correo extends Conexion
         // SMTP base
         $smtpConfig = function (PHPMailer $mail) use ($remitente, $nombre_remitente) {
             $mail->isSMTP();
+
+            // Diagnóstico temporal: registrar las respuestas del relay SMTP
+            $mail->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_SERVER;
+            $mail->Debugoutput = static function ($linea, $nivel) use ($mail) {
+                if (strpos($linea, 'SERVER -> CLIENT:') !== 0) {
+                    return;
+                }
+
+                error_log(sprintf(
+                    '[Tasking SMTP] correo=%s %s',
+                    $mail->getAttachments() ? 'informe' : 'clave',
+                    trim($linea)
+                ));
+            };
+
             $mail->Host       = SMTP_HOST;
             $mail->SMTPAuth   = false;
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-            $mail->Port       = (int)SMTP_PORT;
+            $mail->Port       = (int) SMTP_PORT;
             $mail->SMTPOptions = [
                 'ssl' => [
                     'verify_peer'       => false,
@@ -398,6 +413,7 @@ class Correo extends Conexion
             $mail->setFrom($remitente, $nombre_remitente);
             $mail->isHTML(true);
         };
+
         $datos    = $this->getDatosParaCorreo($id_proyecto_gestionado);
         $refProy  = $datos->refProy  ?: 'N/A';
         $producto = $datos->producto ?: 'N/A';
