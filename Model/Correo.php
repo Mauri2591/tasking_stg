@@ -488,8 +488,8 @@ class Correo extends Conexion
         if ($tamanoZip > $maximoBytes) {
             $this->registrarEnvio($id_proyecto_gestionado, $remitente, 'ERROR');
             return sprintf(
-                'El ZIP pesa %s MB y supera el máximo permitido de 10 MB. '
-                    . 'Reducí el tamaño de los documentos y volvé a intentar.',
+                'El ZIP pesa %s MB y supera el máximo permitido de 10 MB notificados a los responsables del SMTP. '
+                    . 'Reducí el tamaño de los documentos y volvé a intentar o enviales por fuera de Tasking.',
                 number_format($tamanoZip / 1_000_000, 2, ',', '.')
             );
         }
