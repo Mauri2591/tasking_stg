@@ -118,7 +118,11 @@ class Correo extends Conexion
                 <br>
                 <p>Saludos.</p>";
                 $mail->send();
-                return true;
+
+                return [
+                    'destinatarios' => array_column($mail->getToAddresses(), 0),
+                    'usuarios_cc'   => array_column($mail->getCcAddresses(), 0),
+                ];
             } catch (Exception $e) {
                 return 'ERROR SMTP: ' . $mail->ErrorInfo;
             }

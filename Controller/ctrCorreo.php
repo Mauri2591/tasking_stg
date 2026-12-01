@@ -3,7 +3,7 @@
     require_once __DIR__ . "/../Config/Config.php";
     require_once __DIR__ . "/../Model/Correo.php";
     require_once __DIR__ . "/../Model/Auditoria.php";
-    require_once __DIR__."/../Model/Clases/Headers.php";
+    require_once __DIR__ . "/../Model/Clases/Headers.php";
 
     Headers::validar_sesion();
 
@@ -27,15 +27,20 @@
                 exit;
             }
             $result = $correo->enviarCorreoProyectoFinalizado($id);
+            $enviado = is_array($result);
+
             echo json_encode([
-                'status' => $result === true ? 'OK' : 'ERROR',
-                'error'  => $result === true ? null : $result
+                'status'        => $enviado ? 'OK' : 'ERROR',
+                'error'         => $enviado ? null : ($result ?? 'SMTP deshabilitado'),
+                'destinatarios' => $enviado ? $result['destinatarios'] : [],
+                'usuarios_cc'   => $enviado ? $result['usuarios_cc'] : [],
             ]);
+
             exit;
 
         case 'enviar_correo_cliente':
 
-            $pais_id= isset($_POST['pais_id_valor']) ? (int)$_POST['pais_id_valor'] : 0;
+            $pais_id = isset($_POST['pais_id_valor']) ? (int)$_POST['pais_id_valor'] : 0;
             $id_proyecto_gestionado = isset($_POST['id_proyecto_gestionado']) ? (int)$_POST['id_proyecto_gestionado'] : 0;
             $correo_destino         = $_POST['correo_destino'] ?? '';
 

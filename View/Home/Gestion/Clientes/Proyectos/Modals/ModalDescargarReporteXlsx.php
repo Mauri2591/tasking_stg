@@ -46,7 +46,7 @@
         <div class="modal-content">
             <form id="formProyectosCaducados" method="post">
                 <div class="card-body">
-                    <h5 class="mb-2 pb-0">Eliminar Documentación de Proyectos Caducados</h5>
+                    <h5 class="mb-2 pb-0">Eliminar Documentación de Proyectos</h5>
                     <section class="card-body border border-light p-2 mt-4 mb-4">
                         <div class="row justify-content-center align-items-center">
                             <label for="anios_caducados" class="col-sm-6 col-form-label text-end">Antigüedad mayor a</label>
