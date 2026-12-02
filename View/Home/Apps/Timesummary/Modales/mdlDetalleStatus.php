@@ -15,11 +15,17 @@
                     </div>
                 <?php endif; ?>
                 <div class="d-grid gap-2" style="grid-template-columns: repeat(2, max-content); justify-items: start;">
-
                     <span class="badge border border-primary text-primary fs-11" id="badge_producto" style="grid-column: 1 / -1;">
                         Producto: <span class="badge bg-primary text-light fs-11" id="productos"></span>
                     </span>
 
+                    <span class="badge border border-primary text-primary fs-11" id="badge_titulo">
+                        Título: <span class="badge bg-primary text-light fs-11" id="ptitulo"></span>
+                    </span>
+
+                    <span class="badge border border-primary text-primary fs-11" id="badge_referencia">
+                        Referencia: <span class="badge bg-primary text-light fs-11" id="preferencia"></span>
+                    </span>
                     <span class="badge border border-primary text-primary fs-11" id="badge_dimensionamiento">
                         Dimensionamiento: <span class="badge bg-primary text-light fs-11" id="dimensionamiento"></span>
                     </span>
@@ -39,7 +45,6 @@
                     <span type="button" class="badge border border-primary text-primary fs-11" data-ver-proyecto id="badge_ver_proyecto">
                         Ver Proyecto: <i class="ri-send-plane-fill text-primary fs-16"></i>
                     </span>
-
                 </div>
             </div>
 

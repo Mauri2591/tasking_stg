@@ -127,9 +127,9 @@ if (isset($_SESSION['usu_id'])) {
         });
 
         function resetDetalleStatus() {
-            $("#cliente, #productos, #horas_total, #inicio, #fin, #dimensionamiento").text("");
+            $("#cliente, #ptitulo, #preferencia, #productos, #horas_total, #inicio, #fin, #dimensionamiento").text("");
 
-            $("#badge_inicio, #badge-cliente, #badge_fin, #badge_horas_total, #badge_dimensionamiento, #badge_producto").hide();
+            $("#badge_inicio, #badge-cliente, #badge_fin, #badge_horas_total, #badge_dimensionamiento, #badge_producto, #badge_titulo, #badge_referencia").hide();
 
             if ($.fn.DataTable.isDataTable("#tableDetalleStatus")) {
                 $("#tableDetalleStatus").DataTable().clear().draw();
@@ -158,20 +158,25 @@ if (isset($_SESSION['usu_id'])) {
                 success: function(response) {
 
                     const tieneDatos = Boolean(response.client_rs);
+                    const titulo = String(response.titulo ?? "").trim();
+                    const referencia = String(response.referencia ?? "").trim();
+                    const dimensionamiento = String(response.dimensionamiento ?? "").trim();
 
                     // Asignación de valores
                     $("#cliente").text(String(response.client_rs ?? "").toUpperCase());
+                    $("#ptitulo").text(titulo);
+                   $("#preferencia").text(referencia || "No posee");
                     $("#productos").text(String(response.producto || "No posee").toUpperCase());
                     $("#horas_total").text(response.horas_total ?? "");
-                    $("#dimensionamiento").text(response.dimensionamiento + " hs" ?? "No posee");
+                    $("#dimensionamiento").text(dimensionamiento !== "" ? dimensionamiento + " hs" : "No posee");
                     $("#inicio").text(response.inicio || "No posee");
                     $("#fin").text(response.fin || "No posee");
 
                     // Visibilidad de badges
-                    $("#badge-cliente").toggle(tieneDatos);
-                    $("#badge_inicio, #badge_fin").toggle(tieneDatos);
+                    $("#badge-cliente, #badge_inicio, #badge_fin, #badge_dimensionamiento").toggle(tieneDatos);
+                    $("#badge_titulo").toggle(titulo !== "");
+                    $("#badge_referencia").toggle(tieneDatos);
                     $("#badge_producto").toggle(Boolean(response.producto));
-                    $("#badge_dimensionamiento").toggle(Boolean(response.dimensionamiento));
                     $("#badge_horas_total").toggle(Boolean(response.horas_total));
 
                     // Tabla de detalle
@@ -334,30 +339,31 @@ if (isset($_SESSION['usu_id'])) {
             $(idInput).prop("disabled", !checked);
         });
     }
-function mdlDeReporteXlsx() {
-    $("#hiddenIdClienteXlsx").val('');
-    $("#getNombreClienteXlsx").val('');
-    $("#nombreClienteXlsx").val('');
-    $("#idCheckValidarClienteXlsx").prop("checked", false);
-    $("#nombreClienteXlsx").prop("disabled", true);
 
-    $("#mdlReportesXlsx").modal("show");
+    function mdlDeReporteXlsx() {
+        $("#hiddenIdClienteXlsx").val('');
+        $("#getNombreClienteXlsx").val('');
+        $("#nombreClienteXlsx").val('');
+        $("#idCheckValidarClienteXlsx").prop("checked", false);
+        $("#nombreClienteXlsx").prop("disabled", true);
 
-    validaridCheckValidarCliente(
-        "#idCheckValidarClienteXlsx",
-        "#nombreClienteXlsx"
-    );
+        $("#mdlReportesXlsx").modal("show");
 
-    $("#idCheckValidarClienteXlsx")
-        .off("change.resetCliente")
-        .on("change.resetCliente", function () {
-            $("#hiddenIdClienteXlsx").val('');
-            $("#getNombreClienteXlsx").val('');
-            $("#nombreClienteXlsx").val('');
-        });
+        validaridCheckValidarCliente(
+            "#idCheckValidarClienteXlsx",
+            "#nombreClienteXlsx"
+        );
 
-    document
-        .getElementById("nombreClienteXlsx")
-        .addEventListener("input", inputNombreClienteXlsx);
-}
+        $("#idCheckValidarClienteXlsx")
+            .off("change.resetCliente")
+            .on("change.resetCliente", function() {
+                $("#hiddenIdClienteXlsx").val('');
+                $("#getNombreClienteXlsx").val('');
+                $("#nombreClienteXlsx").val('');
+            });
+
+        document
+            .getElementById("nombreClienteXlsx")
+            .addEventListener("input", inputNombreClienteXlsx);
+    }
 </script>

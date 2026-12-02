@@ -62,18 +62,18 @@
                             </div>
                             <hr>
                         <?php endif; ?>
-                        <?php
-                        $archivos = [];
-                        $carpeta  = '';
-                        $doc      = null;
+                            <?php
+                            $archivos = [];
+                            $carpeta  = '';
+                            $doc      = null;
 
-                        if (!empty($documentos_envio_cliente)) {
-                            $doc      = $documentos_envio_cliente[0];
-                            $carpeta  = $doc['carpeta_documentos_proy'];
-                            $archivos = array_filter(explode(',', $doc['documento']));
-                        }
-                        $existe_carpeta = $carpeta !== '' && is_dir(BASE_PATH . "View/Home/Public/Uploads/Proyectos/" . $carpeta);
-                        ?>
+                            if (!empty($documentos_envio_cliente)) {
+                                $doc      = $documentos_envio_cliente[0];
+                                $carpeta  = $doc['carpeta_documentos_proy'];
+                                $archivos = array_filter(explode(',', $doc['documento']));
+                            }
+                            $existe_carpeta = $carpeta !== '' && is_dir(BASE_PATH . "View/Home/Public/Uploads/Proyectos/" . $carpeta);
+                            ?>
 
                         <?php if (!empty($archivos) && !$existe_carpeta): ?>
                             

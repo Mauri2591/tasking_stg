@@ -1521,6 +1521,8 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
         $conn = parent::get_conexion();
         $sql = "SELECT
     clientes.client_rs,
+    proyecto_gestionado.refProy AS referencia,
+    proyecto_gestionado.titulo,
     tm_usuario.usu_id,
     tm_usuario.usu_nom,
     tm_usuario.usu_correo,
@@ -1573,7 +1575,7 @@ GROUP BY
     sectores.color
 ORDER BY
     COALESCE(SUM(TIME_TO_SEC(timesummary_carga.horas_consumidas)), 0) DESC,
-    tm_usuario.usu_nom ASC;";
+    tm_usuario.usu_nom ASC";
         $stmt = $conn->prepare($sql);
         $stmt->bindValue(":id", $id, PDO::PARAM_INT);
         $stmt->execute();

@@ -737,12 +737,14 @@ switch ($_GET['accion']) {
         }
         $results = array(
             "client_rs" => $datos[0]['client_rs'] ?? '',
+            "titulo" => $datos[0]['titulo'] ?? '',
+            "referencia" => $datos[0]['referencia'] ?? '',
             "producto" => $datos[0]['producto'] ?? '',
             "color_sector" => $datos[0]['color_sector'] ?? '',
             "horas_total" => $datos[0]['horas_total'] ?? '',
             "inicio" => $datos[0]['inicio'] ?? '',
             "fin" => $datos[0]['fin'] ?? '',
-            "dimensionamiento" => $datos[0]['dimensionamiento'],
+            "dimensionamiento" => $datos[0]['dimensionamiento'] ?? '',
             "sEcho" => 1,
             "iTotalRecords" => count($data),
             "iTotalDisplayRecords" => count($data),
