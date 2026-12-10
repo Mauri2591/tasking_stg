@@ -862,6 +862,7 @@ return function (App $app) {
         }
 
         $sql = "SELECT
+            x.id, x.est, x.fecha_update,
             x.correo, x.colaborador, x.sector, x.producto, x.tarea,
             x.fecha, x.hora_inicio, x.hora_fin, x.ht,
             CASE
@@ -874,6 +875,9 @@ return function (App $app) {
             x.cliente, x.pais, x.descripcion, x.dato_valido
         FROM (
             SELECT
+                ts.id,
+                ts.est,
+                ts.fecha_update,
                 COALESCE(LOWER(u.usu_correo), 'sin usuario') AS correo,
                 COALESCE(LOWER(CONCAT(u.usu_nom, ' ', u.usu_ape)), 'sin usuario') AS colaborador,
                 COALESCE(LOWER(su.sector_nombre), LOWER(sp.sector_nombre), 'sin asignar') AS sector,
@@ -887,7 +891,7 @@ return function (App $app) {
                 CASE WHEN u.sector_id = pg.sector_id
                      THEN ROUND(TIME_TO_SEC(ts.horas_consumidas) / 3600, 2) ELSE 0 END AS ht_proyecto,
                 d.hs_dimensionadas,
-                SUM(CASE WHEN u.sector_id = pg.sector_id
+                SUM(CASE WHEN ts.est = 1 AND u.sector_id = pg.sector_id
                          THEN TIME_TO_SEC(ts.horas_consumidas) / 3600 ELSE 0 END) OVER (
                     PARTITION BY ts.id_proyecto_gestionado
                     ORDER BY ts.fecha, ts.hora_desde, ts.id
@@ -915,21 +919,42 @@ return function (App $app) {
                 WHERE est = 1
                 GROUP BY id_proyecto_gestionado
             ) d ON d.id_proyecto_gestionado = ts.id_proyecto_gestionado
-            WHERE ts.est = 1
-              AND (pg.id IS NULL OR pg.estados_id <> 16)
+            WHERE (pg.id IS NULL OR pg.estados_id <> 16)
         ) x";
 
+        $where  = [];
         $params = [];
+        $query  = $request->getQueryParams();
+
         if ($sector_id !== 4) {
-            $sql .= " WHERE x.sector_filtro IN (:sector_id, 5)";
+            $where[] = "x.sector_filtro IN (:sector_id, 5)";
             $params[':sector_id'] = $sector_id;
         }
-        $sql .= " ORDER BY x.fecha DESC";
+
+        $desdeId = $query['desde_id'] ?? null;
+        if ($desdeId !== null && ctype_digit((string)$desdeId)) {
+            $where[] = "x.id > :desde_id";
+            $params[':desde_id'] = (int)$desdeId;
+        }
+
+        $desde = $query['desde'] ?? null;
+        $fechaDesde = $desde ? DateTime::createFromFormat('Y-m-d H:i:s', $desde) : false;
+        if ($fechaDesde) {
+            $where[] = "x.fecha_update >= :desde";
+            $params[':desde'] = $fechaDesde->format('Y-m-d H:i:s');
+        } else {
+            $where[] = "x.est = 1";
+        }
+
+        $sql .= " WHERE " . implode(' AND ', $where);
+        $sql .= " ORDER BY x.fecha DESC, x.id DESC";
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
 
         $rows = array_map(function ($r) {
+            $r['id'] = (int)$r['id'];
+            $r['est'] = (int)$r['est'];
             $r['ht'] = $r['ht'] !== null ? (float)$r['ht'] : null;
             $r['hn'] = (float)$r['hn'];
             $r['dato_valido'] = (int)$r['dato_valido'];

@@ -24,7 +24,7 @@ class timesummary extends Conexion
                 LEFT JOIN proyecto_gestionado p ON t.id_proyecto_gestionado = p.id
                 LEFT JOIN tm_categoria ON t.id_producto = tm_categoria.cat_id
                 LEFT JOIN tareas ON t.id_tarea = tareas.id
-                WHERE t.usu_id = :usu_id";
+                WHERE t.usu_id = :usu_id AND t.est=1";
         $stmt = $conn->prepare($sql);
         $stmt->bindValue(":usu_id", $usu_id, PDO::PARAM_INT);
         $stmt->execute();
@@ -101,10 +101,10 @@ class timesummary extends Conexion
         $stmt->execute();
     }
 
-    public function delete_tarea($id)
+       public function delete_tarea($id)
     {
         $conn = parent::get_conexion();
-        $sql = "DELETE FROM timesummary_carga WHERE id=:id";
+        $sql = "UPDATE timesummary_carga SET est = 0 WHERE id = :id";
         $stmt = $conn->prepare($sql);
         $stmt->bindValue(":id", $id, PDO::PARAM_INT);
         $stmt->execute();
@@ -625,7 +625,7 @@ END AS posicion_recurrencia,
     public function get_tareas_x_id($id)
     {
         $conn = parent::get_conexion();
-        $sql = "SELECT timesummary_carga.id_tarea FROM timesummary_carga WHERE id=:id";
+        $sql = "SELECT timesummary_carga.id_tarea FROM timesummary_carga WHERE id=:id AND timesummary_carga.est=1";
         $stmt = $conn->prepare($sql);
         $stmt->bindValue(":id", $id, PDO::PARAM_INT);
         $stmt->execute();
@@ -712,7 +712,7 @@ LEFT JOIN proyectos
 LEFT JOIN clientes 
     ON proyectos.client_id = clientes.client_id
 
-WHERE timesummary_carga.usu_id = :usu_id
+WHERE timesummary_carga.usu_id = :usu_id AND timesummary_carga.est=1
 ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
         $stmt = $conn->prepare($sql);
         $stmt->bindValue(":usu_id", $usu_id, PDO::PARAM_INT);
@@ -769,7 +769,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
         LEFT JOIN clientes 
             ON proyectos.client_id = clientes.client_id
 
-        WHERE timesummary_carga.usu_id = :usu_id
+        WHERE timesummary_carga.usu_id = :usu_id AND timesummary_carga.est=1
 
         ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
         $stmt = $conn->prepare($sql);
