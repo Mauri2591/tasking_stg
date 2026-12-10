@@ -485,8 +485,16 @@ class Correo extends Conexion
             return 'No se pudo verificar el tamaño del ZIP. El correo no se envió.';
         }
 
-        if ($tamanoZip > $maximoBytes) {
-            $this->registrarEnvio($id_proyecto_gestionado, $remitente, 'ERROR');
+               if ($tamanoZip > $maximoBytes) {
+            $this->registrarEnvio(
+                $id_proyecto_gestionado,
+                $remitente,
+                'ERROR',
+                $ruta_zip,
+                $clave,
+                $id_descripciones_proyecto,
+                $correo_destino
+            );
             return sprintf(
                 'El ZIP pesa %s MB. El máximo es 10 MB, por eso el correo no se envió. '
                     . 'Reducí el tamaño de los archivos y volvé a intentar. '
