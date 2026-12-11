@@ -1,8 +1,9 @@
 <div class="modal fade" id="mdlDetalleStatus" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-scrollable modal-casi-full">
         <div class="modal-content">
 
             <div class="modal-header bg-light d-block">
+                <input type="hidden" hidden id="pg_id">
                 <h4 class="modal-title">
                     <span id="badge-cliente">CLIENTE - </span>
                     <span id="cliente">
@@ -54,6 +55,35 @@
                             <th>Usuarios Asignado</th>
                             <th>Sector</th>
                             <th>Horas consumidas</th>
+                            <th>Ver</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="mdlDetalleRegistro" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content  border border-dark">
+            <div class="modal-header">
+                <h5 class="modal-title">Detalle de carga <span class="badge bg-primary text-light fs-11" id="usuario_carga_status"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+             <div>
+                </div>
+            <div class="modal-body">
+                <table style="text-align: center;" id="table_get_tareas_x_usuario_status">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;text-align: center;">FECHA CARGA</th>
+                            <th style="width: 5%;text-align: center;">INICIO</th>
+                            <th style="width: 5%;text-align: center;">FIN</th>
+                            <th style="width: 5%;text-align: center;">CONSUMIDAS</th>
+                            <th style="width: 5%;text-align: center;">TAREA</th>
+                            <th style="width: 30%;text-align: center;">DESCRIPCION</th>
                         </tr>
                     </thead>
                 </table>

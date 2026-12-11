@@ -42,6 +42,15 @@ if (isset($_SESSION['usu_id'])) {
             overflow-x: auto;
             font-size: 11px;
         }
+
+        .modal-casi-full {
+            max-width: 95vw;
+            margin: 2.5vh auto;
+        }
+
+        .modal-casi-full .modal-content {
+            height: 95vh;
+        }
     </style>
 
     <div class="page-content">
@@ -144,6 +153,8 @@ if (isset($_SESSION['usu_id'])) {
 
             proyectoIdExcel = id;
 
+            $("#pg_id").val(id)
+
             $("#badge_ver_proyecto").attr("data-url-proyecto", urlProyecto);
 
             $("#mdlDetalleStatus").modal("show");
@@ -165,7 +176,7 @@ if (isset($_SESSION['usu_id'])) {
                     // Asignación de valores
                     $("#cliente").text(String(response.client_rs ?? "").toUpperCase());
                     $("#ptitulo").text(titulo);
-                   $("#preferencia").text(referencia || "No posee");
+                    $("#preferencia").text(referencia || "No posee");
                     $("#productos").text(String(response.producto || "No posee").toUpperCase());
                     $("#horas_total").text(response.horas_total ?? "");
                     $("#dimensionamiento").text(dimensionamiento !== "" ? dimensionamiento + " hs" : "No posee");
@@ -365,5 +376,71 @@ if (isset($_SESSION['usu_id'])) {
         document
             .getElementById("nombreClienteXlsx")
             .addEventListener("input", inputNombreClienteXlsx);
+    }
+
+    function verDetalleCarga(usu_id, id) {
+        $("#usuario_carga_status").text("");
+        $("#mdlDetalleRegistro").modal("show");
+        tabla = $("#table_get_tareas_x_usuario_status").DataTable({
+            "aProcessing": true,
+            "aServerSide": true,
+            autoWidth: false,
+            order: [
+
+            ],
+            dom: 'Bfrtip',
+            columns: [{
+                    width: "15%"
+                }, // FECHA
+                {
+                    width: "15%"
+                }, // INICIO
+                {
+                    width: "15%"
+                }, // FIN
+                {
+                    width: "15%"
+                }, // TAREA
+                {
+                    width: "20%"
+                }, // CONSUMIDAS
+                {
+                    width: "40%"
+                }, // DESCRIPCION
+            ],
+            "ajax": {
+                url: "../../../../Controller/ctrTimesummary.php?accion=get_tareas_x_usuario_status",
+                data: {
+                    usu_id: usu_id,
+                    id: $("#pg_id").val()
+                },
+                type: "post",
+                dataType: "json",
+                dataSrc: function(json) {
+                    $("#usuario_carga_status").text(json.usu_correo ? "" + json.usu_correo : "");
+                    return json.aaData;
+                }
+            },
+            columnDefs: [{
+                targets: "_all",
+                className: "text-center"
+            }],
+
+            "bDestroy": true,
+            "responsive": true,
+            "bInfo": true,
+            "iDisplayLength": 10,
+            "language": {
+                "sProcessing": "Procesando...",
+                "sZeroRecords": "No hay tareas registradas.",
+                "sEmptyTable": "Ninguna tarea disponible.",
+                "sInfo": "Mostrando _TOTAL_ registros",
+                "sSearch": "Buscar:",
+                "oPaginate": {
+                    "sNext": "Siguiente",
+                    "sPrevious": "Anterior"
+                }
+            }
+        });
     }
 </script>

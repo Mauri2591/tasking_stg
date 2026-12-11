@@ -733,6 +733,7 @@ switch ($_GET['accion']) {
             $sub_array[] = $row['horas_consumidas'] !== '00:00'
                 ? '<span class="fs-12 fw-bold">' . $row['horas_consumidas'] . '</span>'
                 : $row['horas_consumidas'];
+            $sub_array[]='<span onclick="verDetalleCarga('.$row['usu_id'].')" type="button" ><i class="ri-eye-fill fs-16 text-primary"></i></span>';
             $data[] = $sub_array;
         }
         $results = array(
@@ -745,6 +746,29 @@ switch ($_GET['accion']) {
             "inicio" => $datos[0]['inicio'] ?? '',
             "fin" => $datos[0]['fin'] ?? '',
             "dimensionamiento" => $datos[0]['dimensionamiento'] ?? '',
+            "sEcho" => 1,
+            "iTotalRecords" => count($data),
+            "iTotalDisplayRecords" => count($data),
+            "aaData" => $data
+        );
+        echo json_encode($results);
+        break;
+
+        case 'get_tareas_x_usuario_status':
+        $datos = $timesummary->get_tareas_x_usuario_status($_POST['usu_id'],$_POST['id']);
+        $data = array();
+        foreach ($datos as $row) {
+            $sub_array = array();
+            $sub_array[] = date('d-m-Y', strtotime($row['fecha']));
+            $sub_array[] = $row['hora_desde'];
+            $sub_array[] = $row['hora_hasta'];
+            $sub_array[] = $row['horas_consumidas'];
+            $sub_array[] = $row['tarea'];
+            $sub_array[] = $row['descripcion'];
+            $data[] = $sub_array;
+        }
+        $results = array(
+            "usu_correo" => strtolower($datos[0]['usu_correo'] ?? ''),
             "sEcho" => 1,
             "iTotalRecords" => count($data),
             "iTotalDisplayRecords" => count($data),
