@@ -51,7 +51,7 @@
                 <table id="tableDetalleStatus" class="table table-sm table-hover align-middle text-center" style="width:100%">
                     <thead>
                         <tr>
-                            <th>Usuario Asignado</th>
+                            <th>Usuarios Asignado</th>
                             <th>Sector</th>
                             <th>Horas consumidas</th>
                         </tr>
