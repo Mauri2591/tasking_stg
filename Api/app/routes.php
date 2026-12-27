@@ -33,6 +33,7 @@ return function (App $app) {
 
 
     // ******************   INICIO TASKING ***********************
+    // curl -sk https://tasking.telecom.com.ar/Api/login -H 'content-type: Application/json' --data '{"usuario" : "dev", "password" : "n9!X5W8mLz88"}'
     $app->post('/login', function (Request $request, Response $response) use ($app) {
 
         $data = $request->getParsedBody();
