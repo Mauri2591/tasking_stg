@@ -372,12 +372,10 @@
                                                 <a href="<?php echo URL . "View/Home/Apps/Timesummary/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Calendario</a>
                                             </li>
-                                            <?php if ($_SESSION['lider'] == "SI"): ?>
                                                 <li class="nav-item">
                                                     <a href="<?php echo URL . "View/Home/Apps/Timesummary/Status.php"; ?>"
                                                         class="nav-link" data-key="t-mailbox">Status</a>
                                                 </li>
-                                            <?php endif; ?>
                                             <li class="nav-item">
                                                 <a href="<?php echo URL . "View/Home/Apps/Timesummary/Consultas.php"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Consultas</a>

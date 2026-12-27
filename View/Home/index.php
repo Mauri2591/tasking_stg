@@ -189,7 +189,7 @@ if (isset($_SESSION['usu_id'])) {
                     const anterior = res.datos.map(e => Number(e.total_anterior));
 
                     const datasets = [{
-                        label: `Proyectos cerrados ${res.anio_actual}`,
+                        label: `${res.anio_actual}`,
                         data: actual,
                         borderWidth: 1,
                         borderColor: 'rgb(0, 225, 255)',
@@ -199,7 +199,7 @@ if (isset($_SESSION['usu_id'])) {
                     // Solo compara si el año anterior tiene datos
                     if (anterior.some(t => t > 0)) {
                         datasets.unshift({
-                            label: `Proyectos cerrados ${res.anio_anterior}`,
+                            label: `${res.anio_anterior}`,
                             data: anterior,
                             borderWidth: 1,
                             borderColor: 'rgb(130, 140, 150)',
@@ -216,6 +216,17 @@ if (isset($_SESSION['usu_id'])) {
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: datasets.length > 1 ?
+                                        'Proyectos cerrados: comparación con el año anterior' :
+                                        'Proyectos cerrados',
+                                    font: {
+                                        size: 14
+                                    }
+                                }
+                            },
                             interaction: {
                                 mode: 'index',
                                 intersect: false
@@ -651,6 +662,20 @@ if (isset($_SESSION['usu_id'])) {
                                 responsive: true,
                                 maintainAspectRatio: false,
                                 plugins: {
+                                    title: {
+                                        display: true,
+                                        text: 'Total acumulado de proyectos cerrados',
+                                        font: {
+                                            size: 14
+                                        }
+                                    },
+                                    subtitle: {
+                                        display: true,
+                                        text: 'A partir de 2026',
+                                        padding: {
+                                            bottom: 10
+                                        }
+                                    },
                                     legend: {
                                         position: 'bottom'
                                     }

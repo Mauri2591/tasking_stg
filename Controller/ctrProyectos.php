@@ -641,8 +641,8 @@ switch ($_GET['proy']) {
                 $sub_array[] = '<span class="badge bg-light text-dark ' . $clase . '">' . $row['fech_inicio'] . '</span>';
             }
 
-           $sub_array[] = mb_strtoupper($row['client_rs'] ?? '', 'UTF-8');
-$sub_array[] = '<p class="text-center p-0 m-0">' . mb_strtoupper($row['refProy'] ?? '', 'UTF-8') . '</p>';
+            $sub_array[] = mb_strtoupper($row['client_rs'] ?? '', 'UTF-8');
+            $sub_array[] = '<p class="text-center p-0 m-0">' . mb_strtoupper($row['refProy'] ?? '', 'UTF-8') . '</p>';
             $sub_array[] = $_SESSION['sector_id'] == "4" ? '<span class="badge bg-light text-dark" title="Asignarme como PM" type="button" onclick="asignarPm(' . $row['id_proyecto_gestionado'] . "," . $row['id_pm_calidad'] . ')">' . $row['creador_proy'] . '</span>' : '<span class="badge bg-light text-dark">' . $row['creador_proy'] . '</span>';
 
             if (!empty($row['posicion_recurrencia'])) {
@@ -3880,15 +3880,15 @@ TXT;
         ]);
         break;
 
-  case 'grafico_get_total_servicios_comparativo':
-    $anio = (int) date('Y');
-    header('Content-Type: application/json');
-    echo json_encode([
-        'anio_actual'   => $anio,
-        'anio_anterior' => $anio - 1,
-        'datos'         => $proyecto->get_total_servicios_comparativo($anio, (int) $_SESSION['sector_id'])
-    ]);
-    break;
+    case 'grafico_get_total_servicios_comparativo':
+        $anio = (int) date('Y');
+        header('Content-Type: application/json');
+        echo json_encode([
+            'anio_actual'   => $anio,
+            'anio_anterior' => $anio - 1,
+            'datos'         => $proyecto->get_total_servicios_comparativo($anio, (int) $_SESSION['sector_id'])
+        ]);
+        break;
 
     default:
         break;
