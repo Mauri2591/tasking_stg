@@ -113,7 +113,7 @@ if (isset($_SESSION['usu_id'])) {
                     <div class="d-flex flex-row flex-nowrap scroll-fina border" style="gap: 1rem;"
                         id="cont_get_categorias_x_sector">
 
-                        <!-- Las tarjetas se inyectan aquí por AJAX -->
+                        <!-- Las tarjetas se inyectan por AJAX -->
                     </div>
                 </div>
             </div>
@@ -130,7 +130,9 @@ if (isset($_SESSION['usu_id'])) {
                                     <button id="btnComparativoAnual" class="btn py-1 btn-sm">Comparativo Anual</button>
                                 </div>
                             <?php endif; ?>
-                            <canvas id="barra_servicios" width="400" height="110"></canvas>
+                            <div style="position: relative; height: 420px;">
+                                <canvas id="barra_servicios"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -139,19 +141,22 @@ if (isset($_SESSION['usu_id'])) {
             <div class="col-lg-12">
                 <div class="card">
                     <div class="row mt-2">
-                        <div class="col-lg-8">
-                            <div class="card">
-                                <canvas id="barra_servicios" width="400" height="210"></canvas>
+                        <div class="col-lg-9">
+                            <div class="card p-2">
+                                <div style="position: relative; height: 520px;">
+                                    <canvas id="barra_servicios"></canvas>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="col-lg-4">
-                            <div class="card">
-                                <canvas id="pie_servicios" width="400" height="200"></canvas>
+                        <div class="col-lg-3">
+                            <div class="card p-2">
+                                <div style="position: relative; height: 520px;">
+                                    <canvas id="pie_servicios"></canvas>
+                                </div>
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         <?php endif; ?>
@@ -175,8 +180,64 @@ if (isset($_SESSION['usu_id'])) {
     </script>
     <?php unset($_SESSION['bienvenido']); ?>
 
+    <script>
+        function cargarGraficoBarras() {
+            $.post("../../Controller/ctrProyectos.php?proy=grafico_get_total_servicios_comparativo",
+                function(res) {
+                    const labels = res.datos.map(e => e.cat_nom);
+                    const actual = res.datos.map(e => Number(e.total_actual));
+                    const anterior = res.datos.map(e => Number(e.total_anterior));
+
+                    const datasets = [{
+                        label: `Proyectos cerrados ${res.anio_actual}`,
+                        data: actual,
+                        borderWidth: 1,
+                        borderColor: 'rgb(0, 225, 255)',
+                        backgroundColor: 'rgb(10, 179, 156)'
+                    }];
+
+                    // Solo compara si el año anterior tiene datos
+                    if (anterior.some(t => t > 0)) {
+                        datasets.unshift({
+                            label: `Proyectos cerrados ${res.anio_anterior}`,
+                            data: anterior,
+                            borderWidth: 1,
+                            borderColor: 'rgb(130, 140, 150)',
+                            backgroundColor: 'rgb(180, 188, 196)'
+                        });
+                    }
+
+                    new Chart(document.getElementById("barra_servicios").getContext("2d"), {
+                        type: 'bar',
+                        data: {
+                            labels,
+                            datasets
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: {
+                                mode: 'index',
+                                intersect: false
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        precision: 0
+                                    }
+                                }
+                            }
+                        }
+                    });
+                },
+                "json"
+            );
+        }
+    </script>
+
     <?php
-        if ($_SESSION['sector_id'] != "4" && $_SESSION['sector_id'] != "9") :
+    if ($_SESSION['sector_id'] != "4" && $_SESSION['sector_id'] != "9") :
     ?>
         <?php if ($_SESSION['sector_id'] == 1): ?>
             <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -334,39 +395,7 @@ if (isset($_SESSION['usu_id'])) {
                     "html"
                 );
 
-                $.post("../../Controller/ctrProyectos.php?proy=grafico_get_total_servicios",
-                    function(data, textStatus, jqXHR) {
-                        const labels = data.map(elem => elem.cat_nom);
-                        const values = data.map(elem => elem.total);
-
-                        const ctx = document.getElementById("barra_servicios").getContext("2d");
-                        new Chart(ctx, {
-                            type: 'bar',
-                            data: {
-                                labels: labels,
-                                datasets: [{
-                                    label: 'Proyectos cerrados',
-                                    data: values,
-                                    borderWidth: 1,
-                                    borderColor: 'rgb(0, 225, 255)',
-                                    backgroundColor: 'rgb(10, 179, 156)'
-                                }]
-                            },
-                            options: {
-                                responsive: true,
-                                scales: {
-                                    y: {
-                                        beginAtZero: true,
-                                        ticks: {
-                                            stepSize: 1
-                                        }
-                                    }
-                                }
-                            }
-                        });
-                    },
-                    "json"
-                );
+                cargarGraficoBarras();
             });
 
             function btnPreNuevos(session_id) {
@@ -602,39 +631,7 @@ if (isset($_SESSION['usu_id'])) {
                     "html"
                 );
 
-                $.post("../../Controller/ctrProyectos.php?proy=grafico_get_total_servicios",
-                    function(data, textStatus, jqXHR) {
-                        const labels = data.map(elem => elem.cat_nom);
-                        const values = data.map(elem => elem.total);
-
-                        const ctx = document.getElementById("barra_servicios").getContext("2d");
-                        new Chart(ctx, {
-                            type: 'bar',
-                            data: {
-                                labels: labels,
-                                datasets: [{
-                                    label: 'Proyectos cerrados',
-                                    data: values,
-                                    borderWidth: 1,
-                                    borderColor: 'rgb(0, 225, 255)',
-                                    backgroundColor: 'rgb(10, 179, 156)'
-                                }]
-                            },
-                            options: {
-                                responsive: true,
-                                scales: {
-                                    y: {
-                                        beginAtZero: true,
-                                        ticks: {
-                                            stepSize: 1
-                                        }
-                                    }
-                                }
-                            }
-                        });
-                    },
-                    "json"
-                );
+                cargarGraficoBarras();
                 $.post("../../Controller/ctrProyectos.php?proy=grafico_get_total_servicios_por_sector",
                     function(data, textStatus, jqXHR) {
                         const labels = data.map(elem => elem.sector_nombre);
@@ -649,6 +646,15 @@ if (isset($_SESSION['usu_id'])) {
                                     data: values,
                                     borderWidth: 1
                                 }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'bottom'
+                                    }
+                                }
                             }
                         });
                     },

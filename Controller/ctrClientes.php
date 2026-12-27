@@ -11,27 +11,25 @@ switch ($_GET['cliente']) {
     case 'total':
         $datos = $clientes->get_clientes();
         $data = array();
-        foreach ($datos as $row) {
-            $sub_array = array();
-            $sub_array[] = strlen($row['client_rs']) > 40
-                ? '<span class="badge bg-light text-primary border border-primary" data-placement="top" title="' . $row['client_rs'] . '">' . substr($row['client_rs'], 0, 38) . '...</span>'
-                : '<span class="badge bg-light text-primary border border-primary" data-placement="top" title="' . $row['client_rs'] . '">' . $row['client_rs'] . '</span>';
-            $sub_array[] = strlen($row['client_rs']) > 40
-                ? '<span class="badge bg-light text-primary border border-primary" data-placement="top" title="' . $row['pais'] . '">' . substr($row['pais'], 0, 38) . '...</span>'
-                : '<span class="badge bg-light text-primary border border-primary" data-placement="top" title="' . $row['pais'] . '">' . $row['pais'] . '</span>';
-            $sub_array[] = strlen($row['client_cuit']) > 10
-                ? '<span class="badge bg-light text-dark" data-placement="top" title="' . $row['client_cuit'] . '">' . substr($row['client_cuit'], 0, 38) . '...</span>'
-                : '<span class="badge bg-light text-dark" data-placement="top" title="' . $row['client_cuit'] . '">' . $row['client_cuit'] . '</span>';
-            $sub_array[] = strlen($row['client_correo']) > 9
-                ? '<span class="badge bg-light text-dark" data-placement="top" title="' . $row['client_correo'] . '">' . substr($row['client_correo'], 0, 7) . '...</span>'
-                : '<span class="badge bg-light text-dark" data-placement="top" title="' . $row['client_correo'] . '">' . $row['client_correo'] . '</span>';
-            $sub_array[] = strlen($row['client_tel']) > 12
-                ? '<span class="badge bg-light text-dark" data-placement="top" title="' . $row['client_tel'] . '">' . substr($row['client_tel'], 0, 12) . '...</span>'
-                : '<span class="badge bg-light text-dark" data-placement="top" title="' . $row['client_tel'] . '">' . $row['client_tel'] . '</span>';
-            $sub_array[] = '<span onclick=altaProject(' . $row['client_id'] . ') type="button" data-placement="top" data-bs-toggle="modal" data-bs-target="#ModalAltaProject"><i class="ri-send-plane-fill text-primary fs-18"></i></span>';
-            $sub_array[] = '<span onclick=editCliente(' . $row['client_id'] . ') type="button" data-placement="top" data-bs-toggle="modal" data-bs-target="#ModalUpdateCliente"><i class=" ri-edit-2-fill text-secondary fs-18"></i></span>';
-            $data[] = $sub_array;
-        }
+        $badge = function ($texto, $ancho, $clase) {
+    $texto = (string) $texto; // NULL pasa a ser texto vacío
+    $corto = mb_strimwidth($texto, 0, $ancho, '...', 'UTF-8');
+    $esc = fn($t) => htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+    return '<span class="badge bg-light ' . $clase . '" data-placement="top" title="' . $esc($texto) . '">' . $esc($corto) . '</span>';
+};
+$azul = 'text-primary border border-primary';
+
+foreach ($datos as $row) {
+    $sub_array = array();
+    $sub_array[] = $badge($row['client_rs'], 41, $azul);
+    $sub_array[] = $badge($row['pais'], 41, $azul);
+    $sub_array[] = $badge($row['client_cuit'], 41, 'text-dark');
+    $sub_array[] = $badge($row['client_correo'], 10, 'text-dark');
+    $sub_array[] = $badge($row['client_tel'], 15, 'text-dark');
+    $sub_array[] = '<span onclick="altaProject(' . (int) $row['client_id'] . ')" type="button" data-placement="top" data-bs-toggle="modal" data-bs-target="#ModalAltaProject"><i class="ri-send-plane-fill text-primary fs-18"></i></span>';
+    $sub_array[] = '<span onclick="editCliente(' . (int) $row['client_id'] . ')" type="button" data-placement="top" data-bs-toggle="modal" data-bs-target="#ModalUpdateCliente"><i class="ri-edit-2-fill text-secondary fs-18"></i></span>';
+    $data[] = $sub_array;
+}
         $results = array(
             "sEcho" => 1,
             "iTotalRecords" => count($data),

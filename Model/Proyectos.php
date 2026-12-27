@@ -50,10 +50,15 @@ class Proyectos extends Conexion
     public function update_estado_proy($id, $estados_id)
     {
         $conn = parent::get_conexion();
-        $sql = "UPDATE proyecto_gestionado SET estados_id=:estados_id WHERE id=:id";
+        // fecha_cierre_calidad va primero: necesita comparar con el estado anterior
+        $sql = "UPDATE proyecto_gestionado
+            SET fecha_cierre_calidad = IF(:nuevo_estado = 4 AND estados_id <> 4, NOW(), fecha_cierre_calidad),
+                estados_id = :estados_id
+            WHERE id = :id";
         $stmt = $conn->prepare($sql);
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':nuevo_estado', $estados_id, PDO::PARAM_INT);
         $stmt->bindValue(':estados_id', $estados_id, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
     }
 
@@ -4179,5 +4184,57 @@ GROUP BY
         $stmt->bindValue(1, $cant, PDO::PARAM_INT);
         $stmt->bindValue(2, $id_purga, PDO::PARAM_INT);
         $stmt->execute();
+    }
+
+    public function get_total_servicios_comparativo(int $anio, int $sector_id)
+    {
+        $conn = parent::get_conexion();
+
+        // Calidad (4) y sector 9 ven todo, igual que en grafico_get_total_servicios
+        $ve_todo = in_array($sector_id, [4, 9], true);
+        $filtro_sector = $ve_todo ? "" : "AND (pg.sector_id = :sector_id OR pg.cat_id = 26)";
+
+        $sql = "SELECT t.cat_nom,
+                   t.sector_nombre,
+                   SUM(CASE WHEN t.anio = :actual THEN 1 ELSE 0 END) AS total_actual,
+                   SUM(CASE WHEN t.anio = :anterior THEN 1 ELSE 0 END) AS total_anterior
+            FROM (
+                SELECT pg.cat_id,
+                       pg.sector_id,
+                       tc.cat_nom,
+                       s.sector_nombre,
+                      YEAR(COALESCE(
+                    pg.fecha_cierre_calidad,
+                    ep.fecha_cierre,
+                    IF(YEAR(pg.fech_fin) >= 2000, pg.fech_fin, NULL),
+                    pg.fech_crea
+                )) AS anio
+                FROM proyecto_gestionado pg
+                INNER JOIN tm_categoria tc ON pg.cat_id = tc.cat_id
+                INNER JOIN sectores s ON pg.sector_id = s.sector_id
+                LEFT JOIN (
+                    SELECT id_proyecto_gestionado,
+                           MAX(fecha_cierre_proyecto) AS fecha_cierre
+                    FROM estados_proyecto
+                    WHERE estados_id IN (3, 4)
+                    GROUP BY id_proyecto_gestionado
+                ) ep ON ep.id_proyecto_gestionado = pg.id
+                WHERE pg.estados_id = 4
+                $filtro_sector
+            ) t
+            WHERE t.anio IN (:actual2, :anterior2)
+            GROUP BY t.cat_id, t.sector_id, t.cat_nom, t.sector_nombre
+            ORDER BY COUNT(*) DESC";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue(':actual', $anio, PDO::PARAM_INT);
+        $stmt->bindValue(':anterior', $anio - 1, PDO::PARAM_INT);
+        $stmt->bindValue(':actual2', $anio, PDO::PARAM_INT);
+        $stmt->bindValue(':anterior2', $anio - 1, PDO::PARAM_INT);
+        if (!$ve_todo) {
+            $stmt->bindValue(':sector_id', $sector_id, PDO::PARAM_INT);
+        }
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
