@@ -17,7 +17,7 @@ if (isset($_SESSION['usu_id'])) {
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center justify-content-between bg-light">
                         <h4 class="mb-sm-0">
-                            <span class="badge bg-dark text-light">SOC</span>
+                            <span class="badge text-light" style="background-color: #451800;">SOC</span>
                         </h4>
                     </div>
                 </div>
