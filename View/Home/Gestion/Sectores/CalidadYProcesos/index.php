@@ -18,7 +18,7 @@ if (isset($_SESSION['usu_id'])) {
             <div class="row">
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center justify-content-between bg-light">
-                        <h4 class="mb-sm-0"><span class="badge border border-dark text-dark text-light mx-1">CALIDAD Y PROCESOS</span>
+                        <h4 class="mb-sm-0"><span class="d-none d-xl-inline-block ms-1 border badge fw-medium user-name-text" style="background-color:#73005a; color:#fff">CALIDAD Y PROCESOS</span>
                         </h4>
                     </div>
                 </div>
