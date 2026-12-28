@@ -47,7 +47,7 @@
                                         class="d-none d-xl-inline-block ms-1 fw-medium user-name-text"><?php echo $_SESSION['usu_nom'] ?></span>
                                 </span>
                                 <span
-                                    class="d-none d-xl-inline-block ms-1 border border-dark badge fw-medium user-name-text"><?php echo $_SESSION['sector_nombre'] ?></span>
+                                    class="d-none d-xl-inline-block ms-1 border badge fw-medium user-name-text" style="background-color:<?= $_SESSION['sector_color'] ?>; color:#fff"><?php echo $_SESSION['sector_nombre'] ?></span>
                             </span>
                         </button>
 
