@@ -478,93 +478,93 @@
                                     <div class="menu-dropdown collapse" id="sidebarEmail">
                                         <ul class="nav nav-sm flex-column">
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/APN_Privado/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/APN_Privado/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">APN Privado</a>
                                             </li>
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/FirewallHardening/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/FirewallHardening/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Firewall Hardening</a>
                                             </li>
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/Consultoria_SSPP/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/Consultoria_SSPP/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Consultoria SSPP</a>
                                             </li>
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/FazFmgAsAService/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/FazFmgAsAService/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">FazFmg as a Service</a>
                                             </li>
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/Navegacion_segura/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/Navegacion_segura/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Navegacion Segura</a>
                                             </li>
 
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/NextGenFirewall/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/NextGenFirewall/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">NextGen Firewall</a>
                                             </li>
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/NetworkFirewall/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/NetworkFirewall/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Network Firewall</a>
                                             </li>
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/PlatformsDeployment/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/PlatformsDeployment/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Platforms Deployment</a>
                                             </li>
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/Secure_id/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/Secure_id/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Secure ID</a>
                                             </li>
 
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/Servicios_gestionados/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/Servicios_gestionados/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Servicios Gestionados</a>
                                             </li>
 
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/Cloud/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/Cloud/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Cloud</a>
                                             </li>
 
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/Cloudflare/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/Cloudflare/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Cloudflare</a>
                                             </li>
 
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/DesarrolloInterno/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/DesarrolloInterno/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Desarrollo Interno</a>
                                             </li>
 
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/Soporte/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/Soporte/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Soporte</a>
                                             </li>
 
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/Mitigacion_ddos/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/Mitigacion_ddos/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Mitigacion DDOS</a>
                                             </li>
 
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/Proyecto_no_estandar/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/Proyecto_no_estandar/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Proyecto no Estandar</a>
                                             </li>
 
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/Soluciones_fortinet/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/Soluciones_fortinet/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Soluciones Fortinet</a>
                                             </li>
 
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/CBI/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/CBI/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">CBI</a>
                                             </li>
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/Servicios_profesionales/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/Servicios_profesionales/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Servicios Profesionales</a>
                                             </li>
                                             <li class="nav-item">
-                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/SASE/WafAsAService/"; ?>"
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Sase/WafAsAService/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">Waf as a Service</a>
                                             </li>
                                             <li class="nav-item">
