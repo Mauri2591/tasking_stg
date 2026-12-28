@@ -17,7 +17,7 @@ if (isset($_SESSION['usu_id'])) {
             <div class="row">
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center justify-content-between bg-light">
-                        <h4 class="mb-sm-0"><span class="badge" style='background-color:#912334; color:#FFF;'>CONSULTING</span><span class="badge mx-1" style='background-color:#912334; color:#FFF;'>eGRC LITE</span>
+                        <h4 class="mb-sm-0"><span class="badge border border-dark text-dark mx-1">eGRC LITE</span>
                         </h4>
                     </div>
                 </div>

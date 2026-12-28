@@ -18,9 +18,8 @@ if (isset($_SESSION['usu_id'])) {
             <div class="row">
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center justify-content-between bg-light">
-                        <h4 class="mb-sm-0"><span style="background-color: #067525;" class="badge text-light border border-dark">
-                            PLATFORMS Y ARCHITECTURE</span>
-                            <span style="background-color: #067525;" class="badge text-light border border-dark">FIRMA DIGITAL</span>
+                        <h4 class="mb-sm-0">
+                            <span class="badge text-dark border border-dark">FIRMA DIGITAL</span>
                         </h4>
                     </div>
                 </div>
