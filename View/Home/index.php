@@ -655,6 +655,9 @@ if (isset($_SESSION['usu_id'])) {
                                 datasets: [{
                                     label: 'Total proyectos cerrados',
                                     data: values,
+                                    // Colores definidos en la tabla sectores
+                                    backgroundColor: data.map(elem => elem.sector_color || '#a8b0b8'),
+                                    borderColor: '#fff',
                                     borderWidth: 1
                                 }]
                             },

@@ -2811,11 +2811,12 @@ GROUP BY
     {
         $conn = parent::get_conexion();
         $sql = "SELECT COUNT(proyecto_gestionado.id) AS total, 
-        sectores.sector_nombre AS sector_nombre 
+        sectores.sector_nombre AS sector_nombre,
+        sectores.color AS sector_color
         FROM proyecto_gestionado INNER JOIN sectores 
         ON proyecto_gestionado.sector_id=sectores.sector_id 
         WHERE proyecto_gestionado.estados_id=4 
-        GROUP BY sector_nombre";
+        GROUP BY sectores.sector_id, sectores.sector_nombre, sectores.color";
         $stmt = $conn->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

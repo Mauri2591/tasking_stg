@@ -742,8 +742,7 @@
 </script>
 
 <!-- Charjs -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js?sheet=<?php echo rand() ?>"></script>
-
+<script src="<?php echo URL ?>View/Home/Public/velzon/assets/libs/chart.js/chart.min.js"></script>
 </body>
 
 </html>
