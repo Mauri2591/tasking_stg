@@ -411,6 +411,10 @@
                                                     class="nav-link" data-key="t-mailbox">Cyber Scoring</a>
                                             </li>
                                             <li class="nav-item">
+                                                <a href="<?php echo URL . "View/Home/Gestion/Sectores/Soc/CyberBrandProtection/"; ?>"
+                                                    class="nav-link" data-key="t-mailbox">Cyber Brand Protection</a>
+                                            </li>
+                                            <li class="nav-item">
                                                 <a href="<?php echo URL . "View/Home/Gestion/Sectores/Soc/Soar/"; ?>"
                                                     class="nav-link" data-key="t-mailbox">SOAR</a>
                                             </li>
