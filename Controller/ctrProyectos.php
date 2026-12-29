@@ -2583,6 +2583,7 @@ switch ($_GET['proy']) {
                                     </button>
                                     <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
                                         <li><a class="dropdown-item py-1" type="button" onclick="cambiar_proy_a_borrador(' . $row['id_proyecto_gestionado'] . ')">Borrador</a></li>
+                                        <li><a class="dropdown-item py-1" type="button" onclick="cambiar_proy_a_pre_nuevo(' . $row['id_proyecto_gestionado'] . ')">Pre-Nuevo</a></li>
                                         <li><a class="dropdown-item py-1" type="button" onclick="cambiar_proy_a_nuevo(' . $row['id_proyecto_gestionado'] . ')">Nuevo</a></li>
                                         <li><a class="dropdown-item py-1" type="button" onclick="cambiar_a_abierto(' . $row['id_proyecto_gestionado'] . ')">Abierto</a></li>
                                         <li><a class="dropdown-item py-1" type="button" onclick="cambiar_a_realizado(' . $row['id_proyecto_gestionado'] . ')">Realizado</a></li>
@@ -2592,8 +2593,8 @@ switch ($_GET['proy']) {
                                         <li><a class="dropdown-item py-1" type="button" onclick="cambiar_a_cancelar(' . $row['id_proyecto_gestionado'] . ')">Cancelar</a></li>
 
                                         <li><a class="dropdown-item py-1" type="button" onclick="cerrar_proyecto(' . $row['id_proyecto_gestionado'] . ')">Cerrar proyecto</a></li>
-                                        <li><a class="dropdown-item py-1" type="button" onclick="editar_proyecto(' . $row['id_proyecto_gestionado'] . ')">Editar <i class="text-secondary fs-16 ri-edit-2-line"></i></a></li>                                                                        
-                                    </ul>
+                                        <li><a class="dropdown-item py-1" type="button" onclick="editar_proyecto(' . $row['id_proyecto_gestionado'] . ')">Editar <i class="text-secondary fs-16 ri-edit-2-line align-middle"></i></a></li>
+                                        <li><a class="dropdown-item py-1" href="' . URL . 'View/Home/Gestion/Sectores/GestionarProy/?p=' . Openssl::set_ssl_encrypt($row['id_proyecto_cantidad_servicios']) . '&pg=' . Openssl::set_ssl_encrypt($row['id_proyecto_gestionado']) . '" target="_blank" rel="noopener noreferrer" title="Ver proyecto">Ver Proyecto <i class="ri-send-plane-fill text-primary fs-16 align-middle"></i></a></li>                                    </ul>
                                 </div>
                             </div>';
             $data[] = $sub_array;

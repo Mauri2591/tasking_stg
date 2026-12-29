@@ -3151,6 +3151,58 @@ function cambiar_proy_a_nuevo(id_proyecto_gestionado) {
 }
 
 
+function cambiar_proy_a_pre_nuevo(id_proyecto_gestionado) {
+    Swal.fire({
+        icon: "info",
+        title: "¿Desea pasar el proyecto a Pre-nuevo?",
+        showConfirmButton: true,
+        showCancelButton: true
+    }).then(async (result) => {
+        if (!result.isConfirmed) return;
+
+        try {
+            await $.post("../../../../../Controller/ctrProyectos.php?proy=update_estado_proy", {
+                id: id_proyecto_gestionado,
+                estados_id: 26
+            }, null, "json");
+
+            await $.post("../../../../../Controller/ctrAuditoria.php?case=insert_audit_estados_proyecto", {
+                id_proyecto_gestionado: id_proyecto_gestionado,
+                estados_id: 26
+            });
+
+            [
+                '#table_proyectos_en_proceso',
+                '#table_proyectos_borrador',
+                '#table_proyectos_realizados',
+                '#table_proyectos_total',
+                '#tablelHistorialProyectosCalidad',
+                '#table_bitacora'
+            ].forEach((tabla) => {
+                if ($.fn.DataTable.isDataTable(tabla)) {
+                    $(tabla).DataTable().ajax.reload(null, false);
+                }
+            });
+
+            Swal.fire({
+                icon: "success",
+                title: "Bien",
+                text: "Proyecto pasado a Pre-nuevo!",
+                timer: 1500,
+                showConfirmButton: false
+            });
+        } catch (err) {
+            console.error(err);
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "No se pudo actualizar el proyecto."
+            });
+        }
+    });
+}
+
+
 function cerrar_proyecto(id_proyecto_gestionado) {
     Swal.fire({
         icon: "info",
