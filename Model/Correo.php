@@ -367,14 +367,35 @@ class Correo extends Conexion
         return [];
     }
 
+    // Personal activo asignado al proyecto (quienes realizaron las tareas)
+    private function getCorreosAsignados(int $id_proyecto_gestionado): array
+    {
+        $conn = $this->get_conexion();
+        $sql = "SELECT DISTINCT LOWER(TRIM(tu.usu_correo)) AS usu_correo
+                FROM usuario_proyecto up
+                INNER JOIN tm_usuario tu ON tu.usu_id = up.usu_asignado
+                WHERE up.id_proyecto_gestionado = :id
+                AND up.est = 1
+                AND tu.est = 1";
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue(':id', $id_proyecto_gestionado, PDO::PARAM_INT);
+        $stmt->execute();
+        $correos = array_column($stmt->fetchAll(PDO::FETCH_ASSOC), 'usu_correo');
+
+        // Un correo inválido haría fallar el envío completo al cliente
+        return array_values(array_filter($correos, fn($c) => filter_var($c, FILTER_VALIDATE_EMAIL)));
+    }
+
     public function enviarCorreoCliente(int $id_proyecto_gestionado, string $correo_destino, int $pais_id, string $correos_copia_input = '')
     {
         $correos_cliente_copia = $this->getCorreosClienteCopia($id_proyecto_gestionado, $correos_copia_input);
         $lideres = $this->getLideresDelSector($id_proyecto_gestionado);
+        $asignados = $this->getCorreosAsignados($id_proyecto_gestionado);
         $correos_sectores = array_filter(array_map('trim', explode(',', MAIL_COPIA_SECTORES)));
 
         // Unificar todos los que van en CC
-        $todos_en_copia = array_merge($correos_cliente_copia, $lideres, $correos_sectores);
+        $todos_en_copia = array_merge($correos_cliente_copia, $lideres, $asignados, $correos_sectores);
+        $todos_en_copia = array_map(fn($c) => strtolower(trim((string) $c)), $todos_en_copia);
         $todos_en_copia = array_unique(array_filter($todos_en_copia)); // Eliminar duplicados
 
         $remitente = $pais_id == 1 ? SMTP_FROM_ARG : SMTP_FROM_INT;
@@ -512,7 +533,7 @@ class Correo extends Conexion
                 $smtpConfig($mailCliente);
                 $mailCliente->addAddress($correo_destino); // Destinatario principal
 
-                // CC a todos (copias + líderes + sectores)
+                // CC a todos (copias + líderes + asignados + sectores)
                 foreach ($todos_en_copia as $correo) {
                     $mailCliente->addCC(trim($correo));
                 }
