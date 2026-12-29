@@ -791,9 +791,20 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    // Los JOIN repiten las filas de horas_usuarios. Se suma cada una una sola vez,
+    // sin descartar a dos personas que tengan el mismo total.
+    private static function sumaHoras(string $condicion): string
+    {
+        $fila = "horas_usuarios.id_fila * 1000000000";
+        return "(SUM(DISTINCT CASE WHEN $condicion THEN $fila + horas_usuarios.total_segundos ELSE 0 END)"
+            . " - SUM(DISTINCT CASE WHEN $condicion THEN $fila ELSE 0 END))";
+    }
+
     public function getDatosReporteSinFiltro($sector_id = null)
     {
         $conn = parent::get_conexion();
+        $hsConsumidas = self::sumaHoras('horas_usuarios.es_pm = 0');
+        $hsPm = self::sumaHoras('horas_usuarios.es_pm = 1');
         $whereSector = $sector_id ? "AND proyecto_gestionado.sector_id IN (:sector_id, 5)" : "";
         $sql = "SELECT
             clientes.client_id,
@@ -807,32 +818,32 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
             proyecto_gestionado.titulo,
             dimensionamiento.hs_dimensionadas AS dimensionamiento,
             CASE 
-                WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) >= dimensionamiento.hs_dimensionadas
+                WHEN ({$hsConsumidas} / 3600) >= dimensionamiento.hs_dimensionadas
                 THEN ''
                 ELSE CONCAT(
                     LPAD(FLOOR(ROUND((
                         dimensionamiento.hs_dimensionadas - 
-                        (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                        ({$hsConsumidas} / 3600)
                     ), 2)), 2, '0'), ':',
                     LPAD(ROUND((ROUND((
                         dimensionamiento.hs_dimensionadas - 
-                        (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                        ({$hsConsumidas} / 3600)
                     ), 2) - FLOOR(ROUND((
                         dimensionamiento.hs_dimensionadas - 
-                        (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                        ({$hsConsumidas} / 3600)
                     ), 2))) * 60), 2, '0')
                 )
             END AS hs_restante,
             CASE 
-                WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) > dimensionamiento.hs_dimensionadas
+                WHEN ({$hsConsumidas} / 3600) > dimensionamiento.hs_dimensionadas
                 THEN CONCAT(
                     LPAD(FLOOR(ROUND((
-                        (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                        ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                     ), 2)), 2, '0'), ':',
                     LPAD(ROUND((ROUND((
-                        (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                        ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                     ), 2) - FLOOR(ROUND((
-                        (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                        ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                     ), 2))) * 60), 2, '0')
                 )
                 ELSE NULL
@@ -843,11 +854,11 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                 END SEPARATOR ', '
             ) AS usuario_pm_calidad,
             TIME_FORMAT(
-                SEC_TO_TIME(SUM(CASE WHEN horas_usuarios.es_pm = 1 THEN horas_usuarios.total_segundos ELSE 0 END)),
+                SEC_TO_TIME({$hsPm}),
                 '%H:%i'
             ) AS horas_pm,
             TIME_FORMAT(
-                SEC_TO_TIME(SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END)),
+                SEC_TO_TIME({$hsConsumidas}),
                 '%H:%i'
             ) AS horas_consumidas_total,
             GROUP_CONCAT(
@@ -876,6 +887,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                 tc.id_proyecto_gestionado,
                 tc.usu_id,
                 tm_usuario.usu_nom,
+                MIN(tc.id) AS id_fila,
                 SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos,
                 MAX(CASE WHEN tc.id_pm_calidad IS NOT NULL AND tc.id_pm_calidad != 0 THEN 1 ELSE 0 END) AS es_pm
             FROM timesummary_carga tc
@@ -905,6 +917,8 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
     public function getDatosReporteConFiltroFechas($fecha_desde, $fecha_hasta, $sector_id = null)
     {
         $conn = parent::get_conexion();
+        $hsConsumidas = self::sumaHoras('horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0');
+        $hsPm = self::sumaHoras('horas_usuarios.id_pm_calidad = pm_calidad.id');
         $whereSector = $sector_id ? "AND proyecto_gestionado.sector_id IN (:sector_id, 5)" : "";
         $sql = "SELECT
         clientes.client_id,
@@ -918,29 +932,29 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
         proyecto_gestionado.titulo,
         dimensionamiento.hs_dimensionadas AS dimensionamiento,
         CASE
-            WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) >= dimensionamiento.hs_dimensionadas
+            WHEN ({$hsConsumidas} / 3600) >= dimensionamiento.hs_dimensionadas
             THEN ''
             ELSE CONCAT(
                 LPAD(FLOOR(ROUND((
-                    dimensionamiento.hs_dimensionadas - (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                    dimensionamiento.hs_dimensionadas - ({$hsConsumidas} / 3600)
                 ), 2)), 2, '0'), ':',
                 LPAD(ROUND((ROUND((
-                    dimensionamiento.hs_dimensionadas - (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                    dimensionamiento.hs_dimensionadas - ({$hsConsumidas} / 3600)
                 ), 2) - FLOOR(ROUND((
-                    dimensionamiento.hs_dimensionadas - (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                    dimensionamiento.hs_dimensionadas - ({$hsConsumidas} / 3600)
                 ), 2))) * 60), 2, '0')
             )
         END AS hs_restante,
         CASE
-            WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) > dimensionamiento.hs_dimensionadas
+            WHEN ({$hsConsumidas} / 3600) > dimensionamiento.hs_dimensionadas
             THEN CONCAT(
                 LPAD(FLOOR(ROUND((
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                    ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                 ), 2)), 2, '0'), ':',
                 LPAD(ROUND((ROUND((
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                    ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                 ), 2) - FLOOR(ROUND((
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                    ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                 ), 2))) * 60), 2, '0')
             )
             ELSE NULL
@@ -953,11 +967,11 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
         ) AS usuario_pm_calidad,
 
         TIME_FORMAT(
-            SEC_TO_TIME(SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad = pm_calidad.id THEN horas_usuarios.total_segundos ELSE 0 END)),
+            SEC_TO_TIME({$hsPm}),
             '%H:%i'
         ) AS horas_pm,
         TIME_FORMAT(
-            SEC_TO_TIME(SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END)),
+            SEC_TO_TIME({$hsConsumidas}),
             '%H:%i'
         ) AS horas_consumidas_total,
         GROUP_CONCAT(
@@ -990,6 +1004,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                 tc.usu_id,
                 tc.id_pm_calidad,
                 tm_usuario.usu_nom,
+                MIN(tc.id) AS id_fila,
                 SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos
             FROM timesummary_carga tc
             INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id AND tc.est = 1
@@ -1023,6 +1038,8 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
     public function getDatosReporteConFiltroPoriDCliente($client_id, $sector_id = null)
     {
         $conn = parent::get_conexion();
+        $hsConsumidas = self::sumaHoras('horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0');
+        $hsPm = self::sumaHoras('horas_usuarios.id_pm_calidad = pm_calidad.id');
         $whereSector = $sector_id ? "AND proyecto_gestionado.sector_id IN (:sector_id, 5)" : "";
         $sql = "SELECT
         clientes.client_id,
@@ -1036,32 +1053,32 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
         proyecto_gestionado.titulo,
         dimensionamiento.hs_dimensionadas AS dimensionamiento,
         CASE 
-            WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) >= dimensionamiento.hs_dimensionadas
+            WHEN ({$hsConsumidas} / 3600) >= dimensionamiento.hs_dimensionadas
             THEN ''
             ELSE CONCAT(
                 LPAD(FLOOR(ROUND((
                     dimensionamiento.hs_dimensionadas - 
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                    ({$hsConsumidas} / 3600)
                 ), 2)), 2, '0'), ':',
                 LPAD(ROUND((ROUND((
                     dimensionamiento.hs_dimensionadas - 
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                    ({$hsConsumidas} / 3600)
                 ), 2) - FLOOR(ROUND((
                     dimensionamiento.hs_dimensionadas - 
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                    ({$hsConsumidas} / 3600)
                 ), 2))) * 60), 2, '0')
             )
         END AS hs_restante,
         CASE 
-            WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) > dimensionamiento.hs_dimensionadas
+            WHEN ({$hsConsumidas} / 3600) > dimensionamiento.hs_dimensionadas
             THEN CONCAT(
                 LPAD(FLOOR(ROUND((
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                    ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                 ), 2)), 2, '0'), ':',
                 LPAD(ROUND((ROUND((
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                    ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                 ), 2) - FLOOR(ROUND((
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                    ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                 ), 2))) * 60), 2, '0')
             )
             ELSE NULL
@@ -1074,15 +1091,15 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
         ) AS usuario_pm_calidad,
 
         CASE 
-            WHEN SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad = pm_calidad.id THEN horas_usuarios.total_segundos ELSE 0 END) = 0 
+            WHEN {$hsPm} = 0 
             THEN NULL
             ELSE TIME_FORMAT(
-                SEC_TO_TIME(SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad = pm_calidad.id THEN horas_usuarios.total_segundos ELSE 0 END)),
+                SEC_TO_TIME({$hsPm}),
                 '%H:%i'
             )
         END AS horas_pm,
         TIME_FORMAT(
-            SEC_TO_TIME(SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END)),
+            SEC_TO_TIME({$hsConsumidas}),
             '%H:%i'
         ) AS horas_consumidas_total,
         GROUP_CONCAT(
@@ -1113,6 +1130,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
             tc.usu_id,
             tc.id_pm_calidad,
             tm_usuario.usu_nom,
+            MIN(tc.id) AS id_fila,
             SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos
         FROM timesummary_carga tc
         INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id AND tc.est = 1
@@ -1145,6 +1163,8 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
     public function getReportePorFechasYCliente($client_id, $fecha_desde, $fecha_hasta, $sector_id = null)
     {
         $conn = parent::get_conexion();
+        $hsConsumidas = self::sumaHoras('horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0');
+        $hsPm = self::sumaHoras('horas_usuarios.id_pm_calidad = pm_calidad.id');
         $whereSector = $sector_id ? "AND proyecto_gestionado.sector_id = :sector_id" : "";
         $sql = "SELECT
         clientes.client_id,
@@ -1158,29 +1178,29 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
         proyecto_gestionado.titulo,
         dimensionamiento.hs_dimensionadas AS dimensionamiento,
         CASE
-            WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) >= dimensionamiento.hs_dimensionadas
+            WHEN ({$hsConsumidas} / 3600) >= dimensionamiento.hs_dimensionadas
             THEN ''
             ELSE CONCAT(
                 LPAD(FLOOR(ROUND((
-                    dimensionamiento.hs_dimensionadas - (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                    dimensionamiento.hs_dimensionadas - ({$hsConsumidas} / 3600)
                 ), 2)), 2, '0'), ':',
                 LPAD(ROUND((ROUND((
-                    dimensionamiento.hs_dimensionadas - (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                    dimensionamiento.hs_dimensionadas - ({$hsConsumidas} / 3600)
                 ), 2) - FLOOR(ROUND((
-                    dimensionamiento.hs_dimensionadas - (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                    dimensionamiento.hs_dimensionadas - ({$hsConsumidas} / 3600)
                 ), 2))) * 60), 2, '0')
             )
         END AS hs_restante,
         CASE
-            WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) > dimensionamiento.hs_dimensionadas
+            WHEN ({$hsConsumidas} / 3600) > dimensionamiento.hs_dimensionadas
             THEN CONCAT(
                 LPAD(FLOOR(ROUND((
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                    ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                 ), 2)), 2, '0'), ':',
                 LPAD(ROUND((ROUND((
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                    ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                 ), 2) - FLOOR(ROUND((
-                    (SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) - dimensionamiento.hs_dimensionadas
+                    ({$hsConsumidas} / 3600) - dimensionamiento.hs_dimensionadas
                 ), 2))) * 60), 2, '0')
             )
             ELSE NULL
@@ -1193,11 +1213,11 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
         ) AS usuario_pm_calidad,
 
         TIME_FORMAT(
-            SEC_TO_TIME(SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad = pm_calidad.id THEN horas_usuarios.total_segundos ELSE 0 END)),
+            SEC_TO_TIME({$hsPm}),
             '%H:%i'
         ) AS horas_pm,
         TIME_FORMAT(
-            SEC_TO_TIME(SUM(DISTINCT CASE WHEN horas_usuarios.id_pm_calidad IS NULL OR horas_usuarios.id_pm_calidad = 0 THEN horas_usuarios.total_segundos ELSE 0 END)),
+            SEC_TO_TIME({$hsConsumidas}),
             '%H:%i'
         ) AS horas_consumidas_total,
         GROUP_CONCAT(
@@ -1230,6 +1250,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                 tc.usu_id,
                 tc.id_pm_calidad,
                 tm_usuario.usu_nom,
+                MIN(tc.id) AS id_fila,
                 SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos
             FROM timesummary_carga tc
             INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id AND tc.est = 1
@@ -1336,6 +1357,8 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
     public function getProyectosStatus(int $sector_id = 4)
     {
         $conn = parent::get_conexion();
+        $hsConsumidas = self::sumaHoras('horas_usuarios.es_pm = 0');
+        $hsPm = self::sumaHoras('horas_usuarios.es_pm = 1');
         $sector_id = $_SESSION['sector_id'];
         if ($sector_id == 4 || $sector_id == 9) {
             $sql = "SELECT
@@ -1347,28 +1370,28 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                 proyecto_gestionado.fech_fin,
                 dimensionamiento.hs_dimensionadas AS dimensionamiento,
                 CASE 
-                    WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) >= dimensionamiento.hs_dimensionadas
+                    WHEN ({$hsConsumidas} / 3600) >= dimensionamiento.hs_dimensionadas
                     THEN ''
                     ELSE CONCAT(
                         LPAD(FLOOR(ROUND((
                             dimensionamiento.hs_dimensionadas - 
-                            (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                            ({$hsConsumidas} / 3600)
                         ), 2)), 2, '0'), ':',
                         LPAD(ROUND((ROUND((
                             dimensionamiento.hs_dimensionadas - 
-                            (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                            ({$hsConsumidas} / 3600)
                         ), 2) - FLOOR(ROUND((
                             dimensionamiento.hs_dimensionadas - 
-                            (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                            ({$hsConsumidas} / 3600)
                         ), 2))) * 60), 2, '0')
                     )
                 END AS hs_restante,
                 TIME_FORMAT(
-                    SEC_TO_TIME(SUM(CASE WHEN horas_usuarios.es_pm = 1 THEN horas_usuarios.total_segundos ELSE 0 END)),
+                    SEC_TO_TIME({$hsPm}),
                     '%H:%i'
                 ) AS horas_pm,
                 TIME_FORMAT(
-                    SEC_TO_TIME(SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END)),
+                    SEC_TO_TIME({$hsConsumidas}),
                     '%H:%i'
                 ) AS horas_consumidas_total,
                 GROUP_CONCAT(
@@ -1377,7 +1400,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                     END SEPARATOR ', '
                 ) AS horas_consumidas_por_usuario,
                 ROUND(
-                        ((SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) 
+                        (({$hsConsumidas} / 3600) 
                         / dimensionamiento.hs_dimensionadas) * 100, 2
                     ) AS porcentaje_avance,
                 GROUP_CONCAT(DISTINCT tm_usuario.usu_correo SEPARATOR ', ') AS usuarios_asignados,
@@ -1401,6 +1424,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                     tc.id_proyecto_gestionado,
                     tc.usu_id,
                     tm_usuario.usu_correo,
+                    MIN(tc.id) AS id_fila,
                     SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos,
                     MAX(CASE WHEN tc.id_pm_calidad IS NOT NULL AND tc.id_pm_calidad != 0 THEN 1 ELSE 0 END) AS es_pm
                 FROM timesummary_carga tc
@@ -1433,28 +1457,28 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                 proyecto_gestionado.fech_fin,
                 dimensionamiento.hs_dimensionadas AS dimensionamiento,
                 CASE 
-                    WHEN (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) >= dimensionamiento.hs_dimensionadas
+                    WHEN ({$hsConsumidas} / 3600) >= dimensionamiento.hs_dimensionadas
                     THEN ''
                     ELSE CONCAT(
                         LPAD(FLOOR(ROUND((
                             dimensionamiento.hs_dimensionadas - 
-                            (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                            ({$hsConsumidas} / 3600)
                         ), 2)), 2, '0'), ':',
                         LPAD(ROUND((ROUND((
                             dimensionamiento.hs_dimensionadas - 
-                            (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                            ({$hsConsumidas} / 3600)
                         ), 2) - FLOOR(ROUND((
                             dimensionamiento.hs_dimensionadas - 
-                            (SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600)
+                            ({$hsConsumidas} / 3600)
                         ), 2))) * 60), 2, '0')
                     )
                 END AS hs_restante,
                 TIME_FORMAT(
-                    SEC_TO_TIME(SUM(CASE WHEN horas_usuarios.es_pm = 1 THEN horas_usuarios.total_segundos ELSE 0 END)),
+                    SEC_TO_TIME({$hsPm}),
                     '%H:%i'
                 ) AS horas_pm,
                 TIME_FORMAT(
-                    SEC_TO_TIME(SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END)),
+                    SEC_TO_TIME({$hsConsumidas}),
                     '%H:%i'
                 ) AS horas_consumidas_total,
                 GROUP_CONCAT(
@@ -1463,7 +1487,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                     END SEPARATOR ', '
                 ) AS horas_consumidas_por_usuario,
                 ROUND(
-                        ((SUM(DISTINCT CASE WHEN horas_usuarios.es_pm = 0 THEN horas_usuarios.total_segundos ELSE 0 END) / 3600) 
+                        (({$hsConsumidas} / 3600) 
                         / dimensionamiento.hs_dimensionadas) * 100, 2
                     ) AS porcentaje_avance,
                 GROUP_CONCAT(DISTINCT tm_usuario.usu_correo SEPARATOR ', ') AS usuarios_asignados,
@@ -1488,6 +1512,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                     tc.id_proyecto_gestionado,
                     tc.usu_id,
                     tm_usuario.usu_nom,
+                    MIN(tc.id) AS id_fila,
                     SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos,
                     MAX(CASE WHEN tc.id_pm_calidad IS NOT NULL AND tc.id_pm_calidad != 0 THEN 1 ELSE 0 END) AS es_pm
                 FROM timesummary_carga tc
