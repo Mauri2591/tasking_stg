@@ -125,7 +125,7 @@ class timesummary extends Conexion
     {
         $conn = parent::get_conexion();
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
-        $sql = "DELETE FROM timesummary_carga WHERE usu_id = ? AND id IN ($placeholders)";
+        $sql = "UPDATE timesummary_carga SET est = 0 WHERE usu_id = ? AND est = 1 AND id IN ($placeholders)";
         $stmt = $conn->prepare($sql);
         $stmt->execute(array_merge([(int) $usu_id], $ids));
         return $stmt->rowCount();
@@ -879,7 +879,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                 SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos,
                 MAX(CASE WHEN tc.id_pm_calidad IS NOT NULL AND tc.id_pm_calidad != 0 THEN 1 ELSE 0 END) AS es_pm
             FROM timesummary_carga tc
-            INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id
+            INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id AND tc.est = 1
             GROUP BY tc.id_proyecto_gestionado, tc.usu_id, tm_usuario.usu_nom
         ) AS horas_usuarios ON horas_usuarios.id_proyecto_gestionado = proyecto_gestionado.id
         LEFT JOIN tm_estados ON proyecto_gestionado.estados_id = tm_estados.estados_id
@@ -992,7 +992,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                 tm_usuario.usu_nom,
                 SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos
             FROM timesummary_carga tc
-            INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id
+            INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id AND tc.est = 1
             -- WHERE proyecto_gestionado.fech_inicio BETWEEN :fecha_desde AND :fecha_hasta
             GROUP BY tc.id_proyecto_gestionado, tc.usu_id, tc.id_pm_calidad, tm_usuario.usu_nom
             ) AS horas_usuarios ON horas_usuarios.id_proyecto_gestionado = proyecto_gestionado.id
@@ -1115,7 +1115,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
             tm_usuario.usu_nom,
             SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos
         FROM timesummary_carga tc
-        INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id
+        INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id AND tc.est = 1
         GROUP BY tc.id_proyecto_gestionado, tc.usu_id, tc.id_pm_calidad, tm_usuario.usu_nom
     ) AS horas_usuarios ON horas_usuarios.id_proyecto_gestionado = proyecto_gestionado.id
     LEFT JOIN tm_estados ON proyecto_gestionado.estados_id = tm_estados.estados_id
@@ -1232,7 +1232,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                 tm_usuario.usu_nom,
                 SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos
             FROM timesummary_carga tc
-            INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id
+            INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id AND tc.est = 1
             WHERE tc.fecha BETWEEN :fecha_desde AND :fecha_hasta
             GROUP BY tc.id_proyecto_gestionado, tc.usu_id, tc.id_pm_calidad, tm_usuario.usu_nom
         ) AS horas_usuarios ON horas_usuarios.id_proyecto_gestionado = proyecto_gestionado.id
@@ -1404,7 +1404,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                     SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos,
                     MAX(CASE WHEN tc.id_pm_calidad IS NOT NULL AND tc.id_pm_calidad != 0 THEN 1 ELSE 0 END) AS es_pm
                 FROM timesummary_carga tc
-                INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id
+                INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id AND tc.est = 1
                 GROUP BY tc.id_proyecto_gestionado, tc.usu_id, tm_usuario.usu_correo
             ) AS horas_usuarios ON horas_usuarios.id_proyecto_gestionado = proyecto_gestionado.id
             LEFT JOIN tm_estados ON proyecto_gestionado.estados_id = tm_estados.estados_id
@@ -1491,7 +1491,7 @@ ORDER BY timesummary_carga.fecha DESC, timesummary_carga.hora_desde DESC";
                     SUM(TIME_TO_SEC(tc.horas_consumidas)) AS total_segundos,
                     MAX(CASE WHEN tc.id_pm_calidad IS NOT NULL AND tc.id_pm_calidad != 0 THEN 1 ELSE 0 END) AS es_pm
                 FROM timesummary_carga tc
-                INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id
+                INNER JOIN tm_usuario ON tm_usuario.usu_id = tc.usu_id AND tc.est = 1
                 GROUP BY tc.id_proyecto_gestionado, tc.usu_id, tm_usuario.usu_nom
             ) AS horas_usuarios ON horas_usuarios.id_proyecto_gestionado = proyecto_gestionado.id
             LEFT JOIN tm_estados ON proyecto_gestionado.estados_id = tm_estados.estados_id
