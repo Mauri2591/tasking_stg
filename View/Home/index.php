@@ -219,14 +219,14 @@ if (isset($_SESSION['usu_id'])) {
                             plugins: {
                                 title: {
                                     display: true,
-                                    text: 'Total proyectos cerrados',
+                                    text: 'Proyectos cerrados por servicio',
                                     font: {
                                         size: 14
                                     }
                                 },
                                 subtitle: {
                                     display: datasets.length > 1,
-                                    text: 'Comparación con el año anterior',
+                                    text: 'Comparativo con el año anterior',
                                     font: {
                                         size: 12
                                     }
@@ -658,7 +658,7 @@ if (isset($_SESSION['usu_id'])) {
                             data: {
                                 labels: labels,
                                 datasets: [{
-                                    label: 'Total proyectos cerrados',
+                                    label: 'Proyectos cerrados por servicio',
                                     data: values,
                                     // Colores definidos en la tabla sectores
                                     backgroundColor: data.map(elem => elem.sector_color || '#a8b0b8'),
@@ -672,7 +672,7 @@ if (isset($_SESSION['usu_id'])) {
                                 plugins: {
                                     title: {
                                         display: true,
-                                        text: 'Total acumulado de proyectos cerrados',
+                                        text: 'Total acumulado por sector',
                                         font: {
                                             size: 14
                                         }

@@ -38,6 +38,21 @@ if (isset($_SESSION['usu_id'])) {
             border-color: #0a58ca !important;
             opacity: 1;
         }
+
+        /* Agrupación de colores por fecha */
+        table.dataTable tbody tr.fecha-gris>td {
+            background-color: #f0f1f3 !important;
+        }
+
+        table.dataTable tbody tr.fecha-blanco>td {
+            background-color: #ffffff !important;
+        }
+
+        /* Efecto hover */
+        table.dataTable tbody tr:hover>td {
+            background-color: #e2e6ea !important;
+            cursor: default;
+        }
     </style>
 
 
@@ -89,7 +104,7 @@ if (isset($_SESSION['usu_id'])) {
 
                     <?php elseif ($_SESSION['sector_id'] != 4 && $_SESSION['lider'] == "SI"): ?>
                         <div class="card-body">
-                                                        <!-- SIN tab_sectores: el lider ve solo su sector directo -->
+                            <!-- SIN tab_sectores: el lider ve solo su sector directo -->
                             <div class="tab-content text-muted">
                                 <div class="tab-pane active" id="tab_nuevos" role="tabpanel">
                                     <div class="card card-body">
@@ -151,11 +166,37 @@ if (isset($_SESSION['usu_id'])) {
     <script>
         var tabla;
         var URL = "<?php echo URL ?>";
+
+        function colorearFilasPorFecha() {
+
+            let api = this.api();
+            let fechaAnterior = null;
+            let alternarColor = false;
+
+            api.rows({
+                page: 'current'
+            }).every(function() {
+
+                let fila = this.node();
+                let fecha = $(fila).find("td").eq(4).text().trim();
+
+                if (fecha !== fechaAnterior) {
+                    alternarColor = !alternarColor;
+                    fechaAnterior = fecha;
+                }
+
+                $(fila)
+                    .removeClass("fecha-gris fecha-blanco")
+                    .addClass(alternarColor ? "fecha-gris" : "fecha-blanco");
+
+            });
+        }
         document.addEventListener("DOMContentLoaded", function() {
 
             tabla = $("#table_tareas_usuarios").DataTable({
                 "aProcessing": true,
                 "aServerSide": true,
+                "drawCallback": colorearFilasPorFecha,
                 order: [
 
                 ],
@@ -225,6 +266,7 @@ if (isset($_SESSION['usu_id'])) {
             tabla = $("#table_get_tareas_x_usuario_x_usu_id").DataTable({
                 "aProcessing": true,
                 "aServerSide": true,
+                "drawCallback": colorearFilasPorFecha,
                 autoWidth: false,
                 order: [
 
