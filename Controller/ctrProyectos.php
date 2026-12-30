@@ -2526,7 +2526,8 @@ switch ($_GET['proy']) {
         break;
 
     case 'get_proyectos_bitacora':
-        $datos = $proyecto->get_proyectos_bitacora();
+        $sector_id = $_POST['sector_id'] ?? '';
+        $datos = $proyecto->get_proyectos_bitacora($sector_id);
         $data = array();
         $colores_prioridad = array("BAJO" => "badge border border-success text-success", "MEDIO" => "badge border border-warning text-warning", "ALTO" => "badge border border-danger text-danger");
         foreach ($datos as $row) {

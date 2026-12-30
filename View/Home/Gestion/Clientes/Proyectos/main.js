@@ -28,7 +28,7 @@ $(document).ready(function () {
             data: {
                 // usu_sector: 1
             },
-            error: function (e) {}
+            error: function (e) { }
         },
         "order": [
             [1, "desc"]
@@ -84,7 +84,7 @@ $(document).ready(function () {
             data: {
                 // usu_sector: 1
             },
-            error: function (e) {}
+            error: function (e) { }
         },
         "order": [
             [0, "asc"]
@@ -142,7 +142,7 @@ $(document).ready(function () {
             data: {
                 // usu_sector: 1
             },
-            error: function (e) {}
+            error: function (e) { }
         },
         "bDestroy": true,
         "responsive": true,
@@ -198,7 +198,7 @@ $(document).ready(function () {
             data: {
                 estados_id: 3
             },
-            error: function (e) {}
+            error: function (e) { }
         },
         "bDestroy": true,
         "responsive": true,
@@ -253,7 +253,7 @@ $(document).ready(function () {
             data: {
                 estados_id: 3
             },
-            error: function (e) {}
+            error: function (e) { }
         },
         "bDestroy": true,
         "responsive": true,
@@ -308,8 +308,14 @@ $(document).ready(function () {
             url: "../../../../../Controller/ctrProyectos.php?proy=get_proyectos_bitacora",
             type: "post",
             dataType: "json",
-            data: {},
-            error: function (e) {}
+            data: function (d) {
+                d.sector_id = $("#filtroSectorBitacora").val() || "";
+
+                console.log("Sector seleccionado:", d.sector_id);
+            },
+            error: function (e) {
+                console.log(e.responseText);
+            }
         },
         "bDestroy": true,
         "responsive": true,
@@ -342,6 +348,10 @@ $(document).ready(function () {
         }
     });
 
+    $("#filtroSectorBitacora").on("change", function () {
+        $("#table_bitacora").DataTable().ajax.reload();
+    });
+
     tabla = $("#table_proyectos_en_proceso").DataTable({
         "aProcessing": true,
         "aServerSide": true,
@@ -362,7 +372,7 @@ $(document).ready(function () {
             type: "post",
             dataType: "json",
             data: {},
-            error: function (e) {}
+            error: function (e) { }
         },
         "bDestroy": true,
         "responsive": true,
@@ -415,7 +425,7 @@ $(document).ready(function () {
             type: "post",
             dataType: "json",
             data: {},
-            error: function (e) {}
+            error: function (e) { }
         },
         "bDestroy": true,
         "responsive": true,
@@ -470,7 +480,7 @@ $(document).ready(function () {
             type: "post",
             dataType: "json",
             data: {},
-            error: function (e) {}
+            error: function (e) { }
         },
         "order": [],
 
@@ -537,7 +547,7 @@ $(document).ready(function () {
                     type: "post",
                     dataType: "json",
                     data: {},
-                    error: function (e) {}
+                    error: function (e) { }
                 },
                 "bDestroy": true,
                 "responsive": true,
@@ -608,9 +618,9 @@ $(document).ready(function () {
 
             // 1. Contar
             $.post(url, {
-                    anios_caducados: anios,
-                    accion: "contar"
-                }, null, "json")
+                anios_caducados: anios,
+                accion: "contar"
+            }, null, "json")
                 .done(function (res) {
                     if (res.status !== "ok") {
                         Swal.fire({
@@ -668,8 +678,8 @@ $(document).ready(function () {
 
                         // 3. Eliminar
                         $.post(url, {
-                                anios_caducados: anios
-                            }, null, "json")
+                            anios_caducados: anios
+                        }, null, "json")
                             .done(function (response) {
                                 if (response.status !== "ok") {
                                     Swal.fire({
@@ -1297,8 +1307,8 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
 
     // FIX: ahora #id_proyecto_gestionado ya tiene el id correcto
     $.post("../../../../../Controller/ctrProyectos.php?proy=get_workshop", {
-            id_proyecto_gestionado: $("#id_proyecto_gestionado").val()
-        },
+        id_proyecto_gestionado: $("#id_proyecto_gestionado").val()
+    },
         function (data, textStatus, jqXHR) {
 
             if (data === false || data == null) {
@@ -1317,15 +1327,15 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
     let UPDATE_PROY_RECURRENCIA = false;
 
     $.post("../../../../../Controller/ctrProyectos.php?proy=validar_si_es_recurrente", {
-            id_proyecto_cantidad_servicios: id_proyecto_cantidad_servicios
-        },
+        id_proyecto_cantidad_servicios: id_proyecto_cantidad_servicios
+    },
 
         function (data, textStatus, jqXHR) {
             if (data.validacion_recurrente == "SI_RECURRENTE") {
                 UPDATE_PROY_RECURRENCIA = true;
                 $.post("../../../../../Controller/ctrProyectos.php?proy=get_id_proyecto_recurrencia", {
-                        id: id
-                    },
+                    id: id
+                },
                     function (data, textStatus, jqXHR) {
                         if (data.id_proyecto_recurrencia != null) {
                             UPDATE_PROY_RECURRENCIA = true; // tiene valor
@@ -1335,8 +1345,8 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
 
                         if (UPDATE_PROY_RECURRENCIA == false) {
                             $.post("../../../../../Controller/ctrProyectos.php?proy=get_primer_id_proyecto_recurrencia", {
-                                    id_proyecto_cantidad_servicios: id_proyecto_cantidad_servicios
-                                },
+                                id_proyecto_cantidad_servicios: id_proyecto_cantidad_servicios
+                            },
                                 function (data, textStatus, jqXHR) {
                                     console.log(data);
 
@@ -1377,8 +1387,8 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
                             );
 
                             $.post("../../../../../Controller/ctrProyectos.php?proy=get_datos_proyecto_creado", {
-                                    id: $("#mdl_id_proyecto_gestionado").val()
-                                },
+                                id: $("#mdl_id_proyecto_gestionado").val()
+                            },
                                 function (data, textStatus, jqXHR) {
                                     $("#titulo_client_rs_alta_proy")
                                         .val(data.titulo)
@@ -1402,8 +1412,8 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
     // FIX B: no pisar el id cuando se edita un proyecto existente
     // ===============================
     $.post("../../../../../Controller/ctrProyectos.php?proy=get_primer_id_proyecto_gestionado", {
-            id_proyecto_cantidad_servicios: id_proyecto_cantidad_servicios
-        },
+        id_proyecto_cantidad_servicios: id_proyecto_cantidad_servicios
+    },
         function (data, textStatus, jqXHR) {
             if (!id) {
                 $("#mdl_id_proyecto_gestionado").val(data.id_proyecto_gestionado);
@@ -1630,16 +1640,16 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
                     if (!result.isConfirmed) return;
 
                     $.post("../../../../../Controller/ctrProyectos.php?proy=cambiar_a_abierto", {
-                            id: $("#id_proyecto_gestionado").val()
-                        },
+                        id: $("#id_proyecto_gestionado").val()
+                    },
                         "json"
                     );
 
                     $.post(
                         "../../../../../Controller/ctrAuditoria.php?case=insert_audit_estados_proyecto", {
-                            id_proyecto_gestionado: $("#id_proyecto_gestionado").val(),
-                            estados_id: 1
-                        }
+                        id_proyecto_gestionado: $("#id_proyecto_gestionado").val(),
+                        estados_id: 1
+                    }
                     );
 
                     setTimeout(() => {
@@ -1696,17 +1706,17 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
                     if (!result.isConfirmed) return;
 
                     $.post("../../../../../Controller/ctrProyectos.php?proy=cambiar_estado", {
-                            estados_id: 26,
-                            id: $("#id_proyecto_gestionado").val()
-                        },
+                        estados_id: 26,
+                        id: $("#id_proyecto_gestionado").val()
+                    },
                         "json"
                     );
 
                     $.post(
                         "../../../../../Controller/ctrAuditoria.php?case=insert_audit_estados_proyecto", {
-                            id_proyecto_gestionado: $("#id_proyecto_gestionado").val(),
-                            estados_id: 26
-                        }
+                        id_proyecto_gestionado: $("#id_proyecto_gestionado").val(),
+                        estados_id: 26
+                    }
                     );
 
                     const tablas = [
@@ -1785,9 +1795,9 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
 
                             $.post(
                                 "../../../../../Controller/ctrAuditoria.php?case=insert_audit_estados_proyecto", {
-                                    id_proyecto_gestionado: dataForm.get('id_proyecto_gestionado'),
-                                    estados_id: 18
-                                }
+                                id_proyecto_gestionado: dataForm.get('id_proyecto_gestionado'),
+                                estados_id: 18
+                            }
                             );
 
                             // Workshop: solo si el update del proyecto salió bien
@@ -1831,8 +1841,8 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
 
     function actualizar_workshop() {
         $.post("../../../../../Controller/ctrProyectos.php?proy=get_workshop", {
-                id_proyecto_gestionado: $("#id_proyecto_gestionado").val()
-            },
+            id_proyecto_gestionado: $("#id_proyecto_gestionado").val()
+        },
             function (data, textStatus, jqXHR) {
 
                 if (data == false) {
@@ -1844,7 +1854,7 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
                                 id_proyecto_gestionado: $("#id_proyecto_gestionado").val()
                             },
                             dataType: "json",
-                            success: function (response) {},
+                            success: function (response) { },
                             error: function (err) {
                                 console.log(err);
                             }
@@ -1860,7 +1870,7 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
                                 est: 1
                             },
                             dataType: "json",
-                            success: function (response) {},
+                            success: function (response) { },
                             error: function (err) {
                                 console.log(err);
                             }
@@ -1874,7 +1884,7 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
                                 est: 0
                             },
                             dataType: "json",
-                            success: function (response) {},
+                            success: function (response) { },
                             error: function (err) {
                                 console.log(err);
                             }
@@ -1891,16 +1901,16 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
     // ===============================
     if (!id) {
         $.post("../../../../../Controller/ctrProyectos.php?proy=get_combo_categorias_x_sector", {
-                sector_id: 1
-            },
+            sector_id: 1
+        },
             function (data) {
                 $("#combo_categoria_proy_nuevo").html(data);
 
                 const productoId = $("#combo_categoria_proy_nuevo").val();
                 if (productoId) {
                     $.post("../../../../../Controller/ctrProyectos.php?proy=get_combo_productos_tipos", {
-                            producto_id: productoId
-                        },
+                        producto_id: productoId
+                    },
                         function (res) {
                             $("#combo_subcategoria_proy_nuevo").html(res);
                         },
@@ -1928,8 +1938,8 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
         );
 
         $.post("../../../../../Controller/ctrProyectos.php?proy=get_usuarios_x_sector", {
-                sector_id: 1
-            },
+            sector_id: 1
+        },
             function (data) {
                 $("#combo_usuario_x_sector").html(data);
             },
@@ -1949,16 +1959,16 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
         $("#combo_subcategoria_proy_nuevo").html('<option value="">Seleccione tipo</option>');
 
         $.post("../../../../../Controller/ctrProyectos.php?proy=get_combo_categorias_x_sector", {
-                sector_id: this.value
-            },
+            sector_id: this.value
+        },
             function (data) {
                 $("#combo_categoria_proy_nuevo").html(data);
 
                 const productoId = $("#combo_categoria_proy_nuevo").val();
                 if (productoId) {
                     $.post("../../../../../Controller/ctrProyectos.php?proy=get_combo_productos_tipos", {
-                            producto_id: productoId
-                        },
+                        producto_id: productoId
+                    },
                         function (res) {
                             $("#combo_subcategoria_proy_nuevo").html(res);
                         },
@@ -1969,8 +1979,8 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
             "html"
         );
         $.post("../../../../../Controller/ctrProyectos.php?proy=get_usuarios_x_sector", {
-                sector_id: this.value
-            },
+            sector_id: this.value
+        },
             function (data) {
                 $("#combo_usuario_x_sector").html(data);
             },
@@ -1984,8 +1994,8 @@ function gestionar_proy_borrador(proy_id, id_proyecto_cantidad_servicios, id) {
         // Cargar tipos del producto seleccionado
         if (this.value) {
             $.post("../../../../../Controller/ctrProyectos.php?proy=get_combo_productos_tipos", {
-                    producto_id: this.value
-                },
+                producto_id: this.value
+            },
                 function (data) {
                     $("#combo_subcategoria_proy_nuevo").html(data);
                 },
@@ -2669,24 +2679,24 @@ if (comboActivo) {
 function ver_hosts_eh(id_proyecto_gestionado) {
     $("#ModalVerHosts").modal("show");
     $.post("../../../../../Controller/ctrProyectos.php?proy=get_hosts_proy_ip", {
-            id_proyecto_gestionado: id_proyecto_gestionado
-        },
+        id_proyecto_gestionado: id_proyecto_gestionado
+    },
         function (data, textStatus, jqXHR) {
             $("#cont_ip").html(data)
         },
         "html"
     );
     $.post("../../../../../Controller/ctrProyectos.php?proy=get_hosts_proy_url", {
-            id_proyecto_gestionado: id_proyecto_gestionado
-        },
+        id_proyecto_gestionado: id_proyecto_gestionado
+    },
         function (data, textStatus, jqXHR) {
             $("#cont_url").html(data)
         },
         "html"
     );
     $.post("../../../../../Controller/ctrProyectos.php?proy=get_hosts_proy_otro", {
-            id_proyecto_gestionado: id_proyecto_gestionado
-        },
+        id_proyecto_gestionado: id_proyecto_gestionado
+    },
         function (data, textStatus, jqXHR) {
             $("#cont_otro").html(data)
         },
@@ -2985,9 +2995,9 @@ function inactivar_host_borrador(id_proyecto_gestionado, host_id) {
     }).then((resul) => {
         if (resul.isConfirmed) {
             $.post("../../../../../Controller/ctrProyectos.php?proy=inactivar_host_x_id", {
-                    id_proyecto_gestionado: id_proyecto_gestionado,
-                    host_id: host_id
-                },
+                id_proyecto_gestionado: id_proyecto_gestionado,
+                host_id: host_id
+            },
                 function (data, textStatus, jqXHR) {
                     Swal.fire({
                         title: 'Host dado de baja con éxito',
@@ -3026,9 +3036,9 @@ function activar_host_borrador(id_proyecto_cantidad_servicios, host_id) {
     }).then((resul) => {
         if (resul.isConfirmed) {
             $.post("../../../../../Controller/ctrProyectos.php?proy=activar_host_x_id", {
-                    id_proyecto_cantidad_servicios: id_proyecto_cantidad_servicios,
-                    host_id: host_id
-                },
+                id_proyecto_cantidad_servicios: id_proyecto_cantidad_servicios,
+                host_id: host_id
+            },
                 function (data, textStatus, jqXHR) {
                     Swal.fire({
                         title: 'Host activado con exito',
@@ -3268,9 +3278,9 @@ if (btnEliminar) {
             }).then((resutl) => {
                 if (resutl.isConfirmed) {
                     $.post("../../../../../Controller/ctrProyectos.php?proy=cambiar_estado_proyecto_cantidad_servicios", {
-                            estados_id: 16,
-                            id_proyecto_cantidad_servicios: ID_PROYECTO_CANTIDAD_SERVICIOS
-                        },
+                        estados_id: 16,
+                        id_proyecto_cantidad_servicios: ID_PROYECTO_CANTIDAD_SERVICIOS
+                    },
                         function (data, textStatus, jqXHR) {
 
                         },
@@ -3305,8 +3315,8 @@ if (btnEliminar) {
                 if (resutl.isConfirmed) {
 
                     $.post("../../../../../Controller/ctrProyectos.php?proy=inhabilitar_proyectos_DesarrolloTasking", {
-                            id_proyecto_gestionado: ID_PROYECTO_GESTIONADO
-                        },
+                        id_proyecto_gestionado: ID_PROYECTO_GESTIONADO
+                    },
                         function (data, textStatus, jqXHR) {
 
                         },
@@ -3314,9 +3324,9 @@ if (btnEliminar) {
                     );
 
                     $.post("../../../../../Controller/ctrProyectos.php?proy=cambiar_estado", {
-                            id: ID_PROYECTO_GESTIONADO,
-                            estados_id: 16
-                        },
+                        id: ID_PROYECTO_GESTIONADO,
+                        estados_id: 16
+                    },
                         function (data, textStatus, jqXHR) {
 
                         },
@@ -3325,9 +3335,9 @@ if (btnEliminar) {
 
                     $.post(
                         "../../../../../Controller/ctrAuditoria.php?case=insert_audit_estados_proyecto", {
-                            id_proyecto_gestionado: ID_PROYECTO_GESTIONADO,
-                            estados_id: 16
-                        }
+                        id_proyecto_gestionado: ID_PROYECTO_GESTIONADO,
+                        estados_id: 16
+                    }
                     );
 
                     Swal.fire({
@@ -3366,10 +3376,10 @@ if (btnFinSinImplementar) {
             }).then((resutl) => {
                 if (resutl.isConfirmed) {
                     $.post("../../../../../Controller/ctrProyectos.php?proy=cambiar_estado_proyecto_cantidad_servicios", {
-                            estados_id: 15,
-                            id_proyecto_cantidad_servicios: ID_PROYECTO_CANTIDAD_SERVICIOS,
-                        },
-                        function (data, textStatus, jqXHR) {},
+                        estados_id: 15,
+                        id_proyecto_cantidad_servicios: ID_PROYECTO_CANTIDAD_SERVICIOS,
+                    },
+                        function (data, textStatus, jqXHR) { },
                         "json"
                     );
                     Swal.fire({
@@ -3400,9 +3410,9 @@ if (btnFinSinImplementar) {
                 if (resutl.isConfirmed) {
 
                     $.post("../../../../../Controller/ctrProyectos.php?proy=cambiar_estado", {
-                            id: ID_PROYECTO_GESTIONADO,
-                            estados_id: 15
-                        },
+                        id: ID_PROYECTO_GESTIONADO,
+                        estados_id: 15
+                    },
                         function (data, textStatus, jqXHR) {
 
                         },
@@ -3445,10 +3455,10 @@ if (btnCancelar) {
             }).then((resutl) => {
                 if (resutl.isConfirmed) {
                     $.post("../../../../../Controller/ctrProyectos.php?proy=cambiar_estado_proyecto_cantidad_servicios", {
-                            estados_id: 17,
-                            id_proyecto_cantidad_servicios: ID_PROYECTO_CANTIDAD_SERVICIOS,
-                        },
-                        function (data, textStatus, jqXHR) {},
+                        estados_id: 17,
+                        id_proyecto_cantidad_servicios: ID_PROYECTO_CANTIDAD_SERVICIOS,
+                    },
+                        function (data, textStatus, jqXHR) { },
                         "json"
                     );
                     Swal.fire({
@@ -3479,9 +3489,9 @@ if (btnCancelar) {
                 if (resutl.isConfirmed) {
 
                     $.post("../../../../../Controller/ctrProyectos.php?proy=cambiar_estado", {
-                            id: ID_PROYECTO_GESTIONADO,
-                            estados_id: 17
-                        },
+                        id: ID_PROYECTO_GESTIONADO,
+                        estados_id: 17
+                    },
                         function (data, textStatus, jqXHR) {
 
                         },
@@ -3523,9 +3533,9 @@ if (btnFinalizar) {
         }).then((resutl) => {
             if (resutl.isConfirmed) {
                 $.post("../../../../../Controller/ctrProyectos.php?proy=cambiar_estado", {
-                        id: ID_PROYECTO_GESTIONADO,
-                        estados_id: 15
-                    },
+                    id: ID_PROYECTO_GESTIONADO,
+                    estados_id: 15
+                },
                     function (data, textStatus, jqXHR) {
 
                     },
@@ -3533,8 +3543,8 @@ if (btnFinalizar) {
                 );
 
                 $.post("../../../../../Controller/ctrProyectos.php?proy=inhabilitar_proyectos_DesarrolloTasking", {
-                        id_proyecto_gestionado: ID_PROYECTO_GESTIONADO
-                    },
+                    id_proyecto_gestionado: ID_PROYECTO_GESTIONADO
+                },
                     function (data, textStatus, jqXHR) {
 
                     },
@@ -3543,9 +3553,9 @@ if (btnFinalizar) {
 
                 $.post(
                     "../../../../../Controller/ctrAuditoria.php?case=insert_audit_estados_proyecto", {
-                        id_proyecto_gestionado: ID_PROYECTO_GESTIONADO,
-                        estados_id: 15
-                    }
+                    id_proyecto_gestionado: ID_PROYECTO_GESTIONADO,
+                    estados_id: 15
+                }
                 );
 
                 Swal.fire({
@@ -3640,8 +3650,8 @@ function verProyPorIdCliente(client_id) {
 function crearRechequeo(id) {
     $.post(
         "../../../../../Controller/ctrProyectos.php?proy=get_datos_para_insert_rechequeo", {
-            id: id
-        },
+        id: id
+    },
         function (data) {
             let ID_ORIGINAL = data.id;
             let POSICION_RECURRENCIA = data.posicion_recurrencia;
@@ -3758,9 +3768,9 @@ function mdlDescargarExcelProyectosBitacora() {
 
     // Solo filas filtradas, en el orden actual
     const filas = tabla.rows({
-            search: 'applied',
-            order: 'applied'
-        }).data().toArray()
+        search: 'applied',
+        order: 'applied'
+    }).data().toArray()
         .map(fila => Object.values(fila).slice(0, -1).map(limpiar));
 
     if (!filas.length) {
@@ -3832,8 +3842,8 @@ function gestionar_proy_recurrente(id_proyecto_cantidad_servicios, conteo_id_rec
     $("#ModalPasarRecurrenteABorrador").modal("show");
 
     $.post("../../../../../Controller/ctrProyectos.php?proy=get_datos_ver_recurrente", {
-            id_proyecto_cantidad_servicios: id_proyecto_cantidad_servicios
-        },
+        id_proyecto_cantidad_servicios: id_proyecto_cantidad_servicios
+    },
         function (data, textStatus, jqXHR) {
             let tituloCompleto = $(data).find('li').first().text();
             clienteRecurrenteNombre = tituloCompleto.split(':')[1].trim();
@@ -3907,16 +3917,16 @@ function asignarPm(id_proyecto_gestionado, id_pm_calidad) {
         if (!result.isConfirmed) return;
 
         $.post("../../../../../Controller/ctrProyectos.php?proy=insert_nuevo_pm", {
-                id_pm_calidad: id_pm_calidad,
-                id_proyecto_gestionado: id_proyecto_gestionado
-            }, null, "json")
+            id_pm_calidad: id_pm_calidad,
+            id_proyecto_gestionado: id_proyecto_gestionado
+        }, null, "json")
             .done(function (data) {
                 ['#table_proyectos_en_proceso', '#table_proyectos_borrador', '#table_proyectos_realizados', '#table_bitacora']
-                .forEach(function (t) {
-                    if ($.fn.DataTable.isDataTable(t)) {
-                        $(t).DataTable().ajax.reload(null, false);
-                    }
-                });
+                    .forEach(function (t) {
+                        if ($.fn.DataTable.isDataTable(t)) {
+                            $(t).DataTable().ajax.reload(null, false);
+                        }
+                    });
 
                 Swal.fire({
                     icon: "success",
@@ -3959,9 +3969,9 @@ $("#btnPasarRecurrenteABorrador").off("click").on("click", function () {
                 const idPG = response.id_proyecto_gestionado; // ID real recién creado
 
                 $.post("../../../../../Controller/ctrProyectos.php?proy=insertar_usuarios_a_recurrente", {
-                        id_proyecto_gestionado: idPG,
-                        usu_asignado: null
-                    },
+                    id_proyecto_gestionado: idPG,
+                    usu_asignado: null
+                },
                     function (data, textStatus, jqXHR) {
 
                     },
@@ -4210,11 +4220,11 @@ if (btn_update_parcial) {
 
                     $('#mje_update_parcial').css('display', 'flex');
                     ['#table_bitacora', '#table_proyectos_borrador', '#table_proyectos_en_proceso', '#table_proyectos_realizados']
-                    .forEach(tabla => {
-                        if ($.fn.DataTable.isDataTable(tabla)) {
-                            $(tabla).DataTable().ajax.reload(null, false);
-                        }
-                    });
+                        .forEach(tabla => {
+                            if ($.fn.DataTable.isDataTable(tabla)) {
+                                $(tabla).DataTable().ajax.reload(null, false);
+                            }
+                        });
                     setTimeout(() => {
                         $('#mje_update_parcial').css('display', 'none');
                     }, 1300);

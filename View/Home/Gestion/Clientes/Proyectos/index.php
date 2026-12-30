@@ -6,6 +6,7 @@ if (isset($_SESSION['usu_id'])) {
     require_once __DIR__ . "/../../../../../Model/Clases/Openssl.php";
     require_once __DIR__ . "/../../../../../Model/Proyectos.php";
     $proyectos = new Proyectos();
+    $sectores = $proyectos->get_sectores();
 
     Headers::get_cors();
 ?>
@@ -347,11 +348,42 @@ if (isset($_SESSION['usu_id'])) {
 
                         <div class="tab-pane" id="tab_bitacora" role="tabpanel">
                             <div class="card card-body">
-                                <?php if ($_SESSION['sector_id'] != 9): ?>
-                                    <div style="display: flex; justify-content: end; height: 1.5rem;">
-                                        <span class="mb-4"><span class="badge bg-primary fs-12">Reporte Bitacora <i class="ri-exchange-dollar-fill fs-16 fw-normal text-warning"></i> </span><i onclick="mdlDescargarExcelProyectosBitacora()" class="ri-file-excel-2-fill text-success fs-22" type="button" title="Descargar excel"></i></span>
+
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                                    <!-- Filtro por sector -->
+                                    <div class="d-flex align-items-center gap-2">
+
+                                        <label for="filtroSectorBitacora" class="mb-0">
+                                            <i class="ri-filter-3-line"></i> Sector:
+                                        </label>
+
+                                        <select id="filtroSectorBitacora" class="form-select form-select-sm" style="width: 220px;">
+                                            <option value="">TODOS LOS SECTORES</option>
+                                            <?php foreach ($sectores as $key => $val): ?>
+                                                <option value="<?= $val['sector_id'] ?>">
+                                                    <?= $val['sector_nombre'] ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        
                                     </div>
-                                <?php endif; ?>
+
+                                    <!-- Reporte Bitácora -->
+                                    <?php if ($_SESSION['sector_id'] != 9): ?>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <span class="badge bg-primary fs-12">
+                                                Reporte Bitacora
+                                                <i class="ri-exchange-dollar-fill fs-16 fw-normal text-warning"></i>
+                                            </span>
+                                            <i onclick="mdlDescargarExcelProyectosBitacora()"
+                                                class="ri-file-excel-2-fill text-success fs-22"
+                                                type="button"
+                                                title="Descargar excel"></i>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+
                                 <table id="table_bitacora" style="text-align: center; width: 100%;">
                                     <thead style="text-align: center;">
                                         <tr style="text-align: center;">
@@ -365,24 +397,14 @@ if (isset($_SESSION['usu_id'])) {
                                             <th style="width: 300px;text-align: center;">TIPO</th>
                                             <th style="width: 300px;text-align: center;">HORAS</th>
                                             <th style="width: 300px;text-align: center;">ESTADO</th>
+
                                             <?php if ($_SESSION['sector_id'] != 9): ?>
                                                 <th style="width: 300px;text-align: center;">ACCION</th>
                                             <?php endif; ?>
+
                                         </tr>
                                     </thead>
                                     <tbody style="text-align: center;">
-                                        <tr style="text-align: center;">
-                                            <td style="width: 300px;"></td>
-                                            <td style="width: 300px;"></td>
-                                            <td style="width: 500px;"></td>
-                                            <td style="width: 300px;"></td>
-                                            <td style="width: 300px;"></td>
-                                            <td style="width: 300px;"></td>
-                                            <td style="width: 300px;"></td>
-                                            <td style="width: 300px;"></td>
-                                            <td style="width: 300px;"></td>
-                                            <td style="width: 300px;"></td>
-                                        </tr>
                                     </tbody>
                                 </table>
                             </div>

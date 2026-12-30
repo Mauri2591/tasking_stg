@@ -1649,7 +1649,7 @@ ORDER BY id_proyecto_cantidad_servicios ASC";
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function get_proyectos_bitacora()
+    public function get_proyectos_bitacora($sector_id = '')
     {
         $conn = parent::get_conexion();
         $sql = "SELECT 
@@ -1788,30 +1788,42 @@ LEFT JOIN (
 
 WHERE 
     pcs.est = 1 
-    AND pg.estados_id IN (1, 2, 3, 4, 14, 15, 17, 25, 26)
-GROUP BY 
-    pcs.id,
-    pcs.proy_id, 
-    pcs.numero_servicio, 
-    pg.fech_inicio,
-    pg.fech_fin,
-    p.cantidad_servicios, 
-    c.client_rs, 
-    u.usu_nom,
-    s.sector_nombre,
-    s.sector_id,
-    tsc.cats_nom,
-    tp.pais_nombre,
-    pg.id,
-    pg.cat_id,
-    pg.estados_id,
-    pg.titulo,
-    prio.id,
-    prio.prioridad,
-    tmc.cat_nom
-    ORDER BY pg.fech_inicio DESC";
+    AND pg.estados_id IN (1, 2, 3, 4, 14, 15, 17, 25, 26)";
+
+        if ($sector_id !== '') {
+            $sql .= " AND pg.sector_id = :sector_id";
+        }
+
+        $sql .= " GROUP BY 
+            pcs.id,
+            pcs.proy_id, 
+            pcs.numero_servicio, 
+            pg.fech_inicio,
+            pg.fech_fin,
+            p.cantidad_servicios, 
+            c.client_rs, 
+            u.usu_nom,
+            s.sector_nombre,
+            s.sector_id,
+            tsc.cats_nom,
+            tp.pais_nombre,
+            pg.id,
+            pg.cat_id,
+            pg.estados_id,
+            pg.titulo,
+            prio.id,
+            prio.prioridad,
+            tmc.cat_nom
+        ORDER BY pg.fech_inicio DESC";
+
         $stmt = $conn->prepare($sql);
+
+        if ($sector_id !== '') {
+            $stmt->bindValue(':sector_id', (int)$sector_id, PDO::PARAM_INT);
+        }
+
         $stmt->execute();
+
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -2399,7 +2411,7 @@ GROUP BY
     public function get_sectores()
     {
         $conn = parent::get_conexion();
-        $sql = "SELECT sector_id, sector_nombre FROM sectores WHERE sector_id != 9 AND est=1";
+        $sql = "SELECT sector_id, sector_nombre, color FROM sectores WHERE sector_id != 9 AND est=1";
         $stmt = $conn->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

@@ -219,13 +219,18 @@ if (isset($_SESSION['usu_id'])) {
                             plugins: {
                                 title: {
                                     display: true,
-                                    text: datasets.length > 1 ?
-                                        'Proyectos cerrados: comparación con el año anterior' :
-                                        'Proyectos cerrados',
+                                    text: 'Total proyectos cerrados',
                                     font: {
                                         size: 14
                                     }
-                                }
+                                },
+                                subtitle: {
+                                    display: datasets.length > 1,
+                                    text: 'Comparación con el año anterior',
+                                    font: {
+                                        size: 12
+                                    }
+                                },
                             },
                             interaction: {
                                 mode: 'index',
