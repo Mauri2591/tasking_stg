@@ -1,14 +1,16 @@
 <?php
 require_once __DIR__ . "/../../../../../Config/Conexion.php";
 require_once __DIR__ . "/../../../../../Config/Config.php";
-if (isset($_SESSION['usu_id'])) {
+require_once __DIR__ . "/../../../../../Model/Clases/Headers.php";
+
+if (!empty($_SESSION['usu_id'])) {
     // require_once __DIR__ . "/../../../../../Model/Clases/Openssl.php";
-    require_once __DIR__ . "/../../../../../Model/Clases/Headers.php";
     require_once __DIR__ . "/../../../../../Model/Clases/Redirect.php";
     require_once __DIR__ . "/../../../../../Model/Proyectos.php";
     require_once __DIR__ . "/../../../../../Model/Activos.php";
 
     Headers::get_cors();
+
     $params = Redirect::validateProyectoParams();
     $p_id  = $params['p_id'];
     $pg_id = $params['pg_id'];
@@ -414,8 +416,7 @@ if (isset($_SESSION['usu_id'])) {
         include_once __DIR__ . "/../../../../../View/Home/Public/Template/footer.php";
         ?>
     <?php } else {
-    header("Location:" . URL);
-    exit;
+    Headers::validar_sesion();
 } ?>
 
     <script>

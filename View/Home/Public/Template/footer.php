@@ -678,9 +678,18 @@
     integrity="sha256-oP6HI9z1XaZNBrJURtCoUT5SUnxFr8s3BzRl+cbzUq8=" crossorigin="anonymous"></script>
 
 <script>
+    let redireccionandoSesion = false;
+
     $(document).ajaxError(function(event, xhr) {
-        if (xhr.status === 401) {
-            window.location.href = URL + "View/Home/Logout.php";
+        if (xhr.status === 401 &&
+            xhr.responseJSON?.error === "session_expired" &&
+            !redireccionandoSesion) {
+
+            redireccionandoSesion = true;
+
+            window.location.replace(
+                URL + "View/Logout/?err=session_expired"
+            );
         }
     });
 </script>

@@ -1,13 +1,14 @@
 <?php
 require_once __DIR__ . "/../../../../Config/Conexion.php";
 require_once __DIR__ . "/../../../../Config/Config.php";
-if (isset($_SESSION['usu_id']) && $_SESSION['sector_id'] != 9) {
-    require_once __DIR__ . "/../../../../Model/Clases/Headers.php";
-    Headers::get_cors();
+require_once __DIR__ . "/../../../../Model/Clases/Headers.php";
+
+Headers::get_cors();
+Headers::validar_sesion();
+
+if ($_SESSION['sector_id'] != 9) {
     include_once __DIR__ . "/../../Public/Template/head.php";
     include_once __DIR__ . "/../../Public/Template/main_content.php";
-
-
 ?>
     <style>
         .fc-event:hover {

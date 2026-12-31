@@ -1,9 +1,9 @@
 <?php
 require_once __DIR__ . "/../../../../Config/Conexion.php";
 require_once __DIR__ . "/../../../../Config/Config.php";
-if (isset($_SESSION['usu_id'])) {
-    require_once __DIR__ . "/../../../../Model/Clases/Headers.php";
+require_once __DIR__ . "/../../../../Model/Clases/Headers.php";
 
+if (!empty($_SESSION['usu_id'])) {
     Headers::get_cors();
 ?>
 
@@ -11,7 +11,6 @@ if (isset($_SESSION['usu_id'])) {
     include_once __DIR__ . "/../../../../View/Home/Public/Template/head.php";
     include_once __DIR__ . "/../../../../View/Home/Public/Template/main_content.php";
     ?>
-
     <style>
         table.dataTable {
             width: 100% !important;
@@ -390,6 +389,5 @@ if (isset($_SESSION['usu_id'])) {
     </script>
 
 <?php } else {
-    header("Location:" . URL);
-    exit;
+    Headers::validar_sesion();
 } ?>

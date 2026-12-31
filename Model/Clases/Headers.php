@@ -35,17 +35,23 @@ class Headers
             return;
         }
 
-        $urlLogout = $urlLogout ?? URL . 'View/Logout/';
+        $urlLogout = $urlLogout ?? URL . 'View/Logout/?err=session_expired';
 
         $esAjax = strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest';
 
         if ($esAjax) {
             http_response_code(401);
             header('Content-Type: application/json');
-            echo json_encode(["error" => "Sesión expirada"]);
-        } else {
-            header("Location: $urlLogout");
+
+            echo json_encode([
+                "error" => "session_expired",
+                "message" => "Tu sesión ha expirado."
+            ]);
+
+            exit;
         }
+
+        header("Location: $urlLogout");
         exit;
     }
 }

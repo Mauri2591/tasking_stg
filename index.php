@@ -6,6 +6,7 @@ require_once __DIR__ . "/Config/Config.php";
 <!doctype html>
 <html lang="en" data-layout="vertical" data-topbar="light" data-sidebar="dark" data-sidebar-size="lg"
     data-sidebar-image="none">
+
 <head>
     <meta charset="utf-8" />
     <title content="Tasking - Premium Admin Dashboard">Tasking</title>
@@ -37,15 +38,18 @@ require_once __DIR__ . "/Config/Config.php";
                 opacity: 0.4;
                 transform: scale(1);
             }
+
             50% {
                 opacity: 0.7;
                 transform: scale(1.1);
             }
+
             100% {
                 opacity: 0.4;
                 transform: scale(1);
             }
         }
+
         .bg-glow {
             position: absolute;
             width: 500px;
@@ -150,7 +154,7 @@ require_once __DIR__ . "/Config/Config.php";
                     </small>
                 </div>
 
-                <form method="POST" action="Controller/ctrLogin.php">
+                <form method="POST" action="<?php echo URL; ?>Controller/ctrLogin.php">
                     <input type="hidden" name="token_csrf"
                         <?php $_SESSION['token_csrf'] = bin2hex(random_bytes(32)); ?>
                         value="<?php echo $_SESSION['token_csrf'] ?? '' ?>">
@@ -203,11 +207,11 @@ require_once __DIR__ . "/Config/Config.php";
                         onmouseout="this.style.background='#3b82f6'">
                         Ingresar
                     </button>
-                   <?php if (isset($_GET['err']) && $_GET['err'] === "err_usu"): ?>
-                            <div style="margin-top:10px; color:#f59e0b; text-align:center; font-size:13px;">
-                                ⚠️ Complete todos los campos
-                            </div>
-                     <?php endif; ?>
+                    <?php if (isset($_GET['err']) && $_GET['err'] === "err_usu"): ?>
+                        <div style="margin-top:10px; color:#f59e0b; text-align:center; font-size:13px;">
+                            ⚠️ Complete todos los campos
+                        </div>
+                    <?php endif; ?>
 
                     <?php if (isset($_GET['err']) && $_GET['err'] === "err_pass"): ?>
                         <div style="margin-top:10px; color:#ef4444; text-align:center; font-size:13px;">
@@ -218,6 +222,11 @@ require_once __DIR__ . "/Config/Config.php";
                     <?php if (isset($_GET['err']) && $_GET['err'] === "err_csrf"): ?>
                         <div style="margin-top:10px; color:#ef4444; text-align:center; font-size:13px;">
                             🔒 Token CSRF inválido
+                        </div>
+                    <?php endif; ?>
+                    <?php if (isset($_GET['err']) && $_GET['err'] === "session_expired"): ?>
+                        <div style="margin-top:10px; color:#f59e0b; text-align:center; font-size:13px;">
+                            ⏳ Tu sesión ha expirado. Volvé a iniciar sesión.
                         </div>
                     <?php endif; ?>
                 </form>
@@ -236,40 +245,42 @@ require_once __DIR__ . "/Config/Config.php";
     </div>
 </body>
 
-    <script>
-        const hayErrorLogin = <?php echo (isset($_GET['err']) ? 'true' : 'false'); ?>;
-    </script>
+<script>
+    const hayErrorLogin = <?php echo (isset($_GET['err']) ? 'true' : 'false'); ?>;
+</script>
 
-    <script>
-        const lines = [
-            "[OK] Cargando módulos",
-            "[OK] Sincronizando proyectos",
-            "[OK] Inicializando timesummary",
-            "[OK] Preparando dashboard",
-            "[OK] Sistema listo"
-        ];
+<script>
+    const lines = [
+        "[OK] Cargando módulos",
+        "[OK] Sincronizando proyectos",
+        "[OK] Inicializando timesummary",
+        "[OK] Preparando dashboard",
+        "[OK] Sistema listo"
+    ];
 
-        let i = 0;
-        const yaEjecutado = sessionStorage.getItem("terminal_loaded");
-        function writeLine() {
-            if (i < lines.length) {
-                document.getElementById("terminalBox").innerHTML += "<br>" + lines[i];
-                i++;
-                setTimeout(writeLine, 700);
-            } else {
-                sessionStorage.setItem("terminal_loaded", "true");
-            }
-        }
-        if (hayErrorLogin) {
-            document.getElementById("terminalBox").innerHTML = `
-        Inicializando plataforma...<br>
-        ${lines.join("<br>")}`;
-        } else if (!yaEjecutado) {
-            writeLine();
+    let i = 0;
+    const yaEjecutado = sessionStorage.getItem("terminal_loaded");
+
+    function writeLine() {
+        if (i < lines.length) {
+            document.getElementById("terminalBox").innerHTML += "<br>" + lines[i];
+            i++;
+            setTimeout(writeLine, 700);
         } else {
-            document.getElementById("terminalBox").innerHTML = `
+            sessionStorage.setItem("terminal_loaded", "true");
+        }
+    }
+    if (hayErrorLogin) {
+        document.getElementById("terminalBox").innerHTML = `
         Inicializando plataforma...<br>
         ${lines.join("<br>")}`;
-        }
-    </script>
+    } else if (!yaEjecutado) {
+        writeLine();
+    } else {
+        document.getElementById("terminalBox").innerHTML = `
+        Inicializando plataforma...<br>
+        ${lines.join("<br>")}`;
+    }
+</script>
+
 </html>

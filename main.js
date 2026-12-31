@@ -35,4 +35,16 @@ document.addEventListener("DOMContentLoaded", function () {
             ocultarError('err_csrf', 'err');
             break;
     }
+    let redireccionandoSesion = false;
+
+    $(document).ajaxError(function (event, jqXHR) {
+
+        console.log("Error AJAX detectado:", jqXHR.status);
+
+        if (jqXHR.status === 401 && !redireccionandoSesion) {
+            redireccionandoSesion = true;
+            window.location.replace(URL + "View/Logout/?err=session_expired");
+        }
+
+    });
 });

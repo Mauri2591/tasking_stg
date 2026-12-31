@@ -1,13 +1,13 @@
 <?php
 require_once __DIR__ . "/../../../Config/Conexion.php";
 require_once __DIR__ . "/../../../Config/Config.php";
-if (isset($_SESSION['usu_id'])) {
-    require_once __DIR__ . "/../../../Model/Clases/Headers.php";
+require_once __DIR__ . "/../../../Model/Clases/Headers.php";
+
+if (!empty($_SESSION['usu_id'])) {
     Headers::get_cors();
+
     include_once __DIR__ . "/../Public/Template/head.php";
     include_once __DIR__ . "/../Public/Template/main_content.php";
-
-
 ?>
     <div class="page-content">
         <div class="container-fluid">
@@ -52,10 +52,8 @@ if (isset($_SESSION['usu_id'])) {
     include_once __DIR__ . "/../Public/Template/footer.php";
     ?>
 <?php } else {
-    header("Location:" . URL);
-    exit;
-}
-?>
+    Headers::validar_sesion();
+} ?>
 <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js'></script>
 <script>
     var tabla;

@@ -1,15 +1,13 @@
 <?php
 require_once __DIR__ . "/../../../../../Config/Conexion.php";
 require_once __DIR__ . "/../../../../../Config/Config.php";
-if (isset($_SESSION['usu_id'])) {
-    require_once __DIR__ . "/../../../../../Config/Config.php";
-    require_once __DIR__ . "/../../../../../Model/Clases/Headers.php";
+require_once __DIR__ . "/../../../../../Model/Clases/Headers.php";
 
+if (!empty($_SESSION['usu_id'])) {
     Headers::get_cors();
 ?>
 
     <?php
-    include_once __DIR__ . "/../../../Public/Template/head.php";
     include_once __DIR__ . "/../../../Public/Template/head.php";
     include_once __DIR__ . "/../../../Public/Template/main_content.php";
     ?>
@@ -218,6 +216,5 @@ if (isset($_SESSION['usu_id'])) {
     <script src="main.js?sheet=<?php echo rand(); ?>"></script>
 
 <?php } else {
-    header("Location:" . URL);
-    exit;
+    Headers::validar_sesion();
 } ?>
