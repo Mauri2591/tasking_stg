@@ -19,8 +19,8 @@ $_SESSION = [];
 session_destroy();
 
 // Validar si el cierre se produjo por una sesión expirada
-if (($_GET['err'] ?? '') === 'session_expired') {
-    header("Location: " . URL . "?err=session_expired");
+if (($_GET['error'] ?? '') === 'session_expired') {
+    header("Location: " . URL . "?error=session_expired");
 } else {
     header("Location: " . URL);
 }

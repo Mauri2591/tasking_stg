@@ -23,16 +23,16 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     switch (param) {
-        case 'err_usu':
-            ocultarError('err_usu', 'err');
+        case 'usu':
+            ocultarError('usu', 'error');
             break;
 
-        case 'err_pass':
-            ocultarError('err_pass', 'err');
+        case 'pass':
+            ocultarError('pass', 'error');
             break;
 
-        case 'err_csrf':
-            ocultarError('err_csrf', 'err');
+        case 'csrf':
+            ocultarError('csrf', 'error');
             break;
     }
     let redireccionandoSesion = false;
@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (jqXHR.status === 401 && !redireccionandoSesion) {
             redireccionandoSesion = true;
-            window.location.replace(URL + "View/Logout/?err=session_expired");
+            window.location.replace(URL + "View/Logout/?error=session_expired");
         }
 
     });

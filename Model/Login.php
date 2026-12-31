@@ -41,9 +41,9 @@ class Login extends Conexion
         $stmt->execute();
         $resul = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($resul == false) {
-            header("Location:" . URL . "?err=err_usu");
+            header("Location:" . URL . "?error=usu");
         } else if (!password_verify($usu_pass, $resul['usu_pass'])) {
-            header("Location:" . URL . "?err=err_pass");
+            header("Location:" . URL . "?error=pass");
             exit();
         } else {
             if (!empty($_SESSION['token_csrf'])) {
@@ -62,11 +62,11 @@ class Login extends Conexion
                     header("Location:" . URL . "View/Home/");
                     exit;
                 } else {
-                    header("Location:" . URL . "?err=err_csrf");
+                    header("Location:" . URL . "?error=csrf");
                     exit;
                 }
             } else {
-                header("Location:" . URL . "?err=err_csrf");
+                header("Location:" . URL . "?error=csrf");
                 exit;
             }
         }

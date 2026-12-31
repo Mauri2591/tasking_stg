@@ -688,7 +688,7 @@
             redireccionandoSesion = true;
 
             window.location.replace(
-                URL + "View/Logout/?err=session_expired"
+                URL + "View/Logout/?error=session_expired"
             );
         }
     });

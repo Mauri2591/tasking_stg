@@ -35,7 +35,7 @@ class Headers
             return;
         }
 
-        $urlLogout = $urlLogout ?? URL . 'View/Logout/?err=session_expired';
+        $urlLogout = $urlLogout ?? URL . 'View/Logout/?error=session_expired';
 
         $esAjax = strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest';
 

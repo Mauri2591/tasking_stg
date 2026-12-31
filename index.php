@@ -207,24 +207,24 @@ require_once __DIR__ . "/Config/Config.php";
                         onmouseout="this.style.background='#3b82f6'">
                         Ingresar
                     </button>
-                    <?php if (isset($_GET['err']) && $_GET['err'] === "err_usu"): ?>
+                    <?php if (isset($_GET['error']) && $_GET['error'] === "usu"): ?>
                         <div style="margin-top:10px; color:#f59e0b; text-align:center; font-size:13px;">
                             Complete todos los campos
                         </div>
                     <?php endif; ?>
 
-                    <?php if (isset($_GET['err']) && $_GET['err'] === "err_pass"): ?>
+                    <?php if (isset($_GET['error']) && $_GET['error'] === "pass"): ?>
                         <div style="margin-top:10px; color:#ef4444; text-align:center; font-size:13px;">
                             Credenciales inválidas
                         </div>
                     <?php endif; ?>
 
-                    <?php if (isset($_GET['err']) && $_GET['err'] === "err_csrf"): ?>
+                    <?php if (isset($_GET['error']) && $_GET['error'] === "csrf"): ?>
                         <div style="margin-top:10px; color:#ef4444; text-align:center; font-size:13px;">
                             Token CSRF inválido
                         </div>
                     <?php endif; ?>
-                    <?php if (isset($_GET['err']) && $_GET['err'] === "session_expired"): ?>
+                    <?php if (isset($_GET['error']) && $_GET['error'] === "session_expired"): ?>
                         <div style="margin-top:10px; color:#f59e0b; text-align:center; font-size:13px;">
                             Tu sesión ha expirado. Volvé a iniciar sesión.
                         </div>
@@ -246,7 +246,7 @@ require_once __DIR__ . "/Config/Config.php";
 </body>
 
 <script>
-    const hayErrorLogin = <?php echo (isset($_GET['err']) ? 'true' : 'false'); ?>;
+    const hayErrorLogin = <?php echo (isset($_GET['error']) ? 'true' : 'false'); ?>;
 </script>
 
 <script>
