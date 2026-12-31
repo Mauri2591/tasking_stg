@@ -209,24 +209,24 @@ require_once __DIR__ . "/Config/Config.php";
                     </button>
                     <?php if (isset($_GET['err']) && $_GET['err'] === "err_usu"): ?>
                         <div style="margin-top:10px; color:#f59e0b; text-align:center; font-size:13px;">
-                            ⚠️ Complete todos los campos
+                            Complete todos los campos
                         </div>
                     <?php endif; ?>
 
                     <?php if (isset($_GET['err']) && $_GET['err'] === "err_pass"): ?>
                         <div style="margin-top:10px; color:#ef4444; text-align:center; font-size:13px;">
-                            ❌ Credenciales inválidas
+                            Credenciales inválidas
                         </div>
                     <?php endif; ?>
 
                     <?php if (isset($_GET['err']) && $_GET['err'] === "err_csrf"): ?>
                         <div style="margin-top:10px; color:#ef4444; text-align:center; font-size:13px;">
-                            🔒 Token CSRF inválido
+                            Token CSRF inválido
                         </div>
                     <?php endif; ?>
                     <?php if (isset($_GET['err']) && $_GET['err'] === "session_expired"): ?>
                         <div style="margin-top:10px; color:#f59e0b; text-align:center; font-size:13px;">
-                            ⏳ Tu sesión ha expirado. Volvé a iniciar sesión.
+                            Tu sesión ha expirado. Volvé a iniciar sesión.
                         </div>
                     <?php endif; ?>
                 </form>
